@@ -1,0 +1,113 @@
+version: "3.9"
+
+# Production docker-compose. All secrets come from environment variables —
+# never commit actual values. Copy .env.production.example → .env.production.
+
+services:
+  db:
+    image: postgres:16-alpine
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/init:/docker-entrypoint-initdb.d:ro
+    environment:
+      POSTGRES_DB: polaris
+      POSTGRES_USER: polaris
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U polaris"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  pgbouncer:
+    image: bitnami/pgbouncer:1
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRESQL_HOST: db
+      POSTGRESQL_PORT: 5432
+      POSTGRESQL_DATABASE: polaris
+      POSTGRESQL_USERNAME: polaris_app
+      POSTGRESQL_PASSWORD: ${APP_DB_PASSWORD}
+      PGBOUNCER_POOL_MODE: session
+      PGBOUNCER_MAX_CLIENT_CONN: 100
+      PGBOUNCER_DEFAULT_POOL_SIZE: 20
+      PGBOUNCER_AUTH_TYPE: md5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    image: ${REGISTRY:-ghcr.io/polaris}/polaris-api:${IMAGE_TAG:-latest}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      pgbouncer:
+        condition: service_started
+    environment:
+      # PgBouncer session mode requires prepared_statement_cache_size=0
+      DATABASE_URL: postgresql+asyncpg://polaris_app:${APP_DB_PASSWORD}@pgbouncer:5432/polaris?prepared_statement_cache_size=0
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      JWT_SECRET: ${JWT_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL}
+      RATE_LIMIT_ENABLED: "true"
+      RATE_LIMIT_AUTH: ${RATE_LIMIT_AUTH:-5/minute}
+      RATE_LIMIT_COMPLETE: ${RATE_LIMIT_COMPLETE:-10/hour}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  worker:
+    image: ${REGISTRY:-ghcr.io/polaris}/polaris-api:${IMAGE_TAG:-latest}
+    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      pgbouncer:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql+asyncpg://polaris_app:${APP_DB_PASSWORD}@pgbouncer:5432/polaris?prepared_statement_cache_size=0
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      JWT_SECRET: ${JWT_SECRET}
+    restart: unless-stopped
+
+  beat:
+    image: ${REGISTRY:-ghcr.io/polaris}/polaris-api:${IMAGE_TAG:-latest}
+    command: celery -A app.worker.celery_app beat --loglevel=info --scheduler celery.beat:PersistentScheduler
+    depends_on:
+      - redis
+    environment:
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      DATABASE_URL: postgresql+asyncpg://polaris_app:${APP_DB_PASSWORD}@pgbouncer:5432/polaris?prepared_statement_cache_size=0
+      JWT_SECRET: ${JWT_SECRET}
+    volumes:
+      - celerybeat_data:/home/polaris
+    restart: unless-stopped
+
+  frontend:
+    image: ${REGISTRY:-ghcr.io/polaris}/polaris-frontend:${IMAGE_TAG:-latest}
+    ports:
+      - "80:80"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  celerybeat_data:

@@ -1,0 +1,9 @@
+# PgBouncer user authentication file.
+# Format: "username" "md5<md5(password + username)>" or "username" "password"
+#
+# Generate an md5 hash:
+#   echo -n "passwordusername" | md5sum
+#   Then prepend "md5": "md5<hash>"
+#
+# Example (replace with real credentials — never commit this file):
+"polaris_app" "md5REPLACE_WITH_HASH"

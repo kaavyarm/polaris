@@ -1,0 +1,22 @@
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+ignore = [
+    "E501",   # line too long — handled by formatter
+    "UP007",  # use X | Y for type hints — conflicts with older SQLAlchemy annotations
+    "UP042",  # StrEnum is 3.11+ — keep (str, Enum) for explicitness
+    "F821",   # undefined names in SQLAlchemy string relationship annotations are intentional
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+asyncio_mode = "strict"

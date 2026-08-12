@@ -1,0 +1,91 @@
+{
+  "_comment": "ageRange: empty = applies to all ages. relevantDiagnoses: empty = universal. Only entries where restriction is clinically meaningful are listed.",
+  "_ageGroups": ["Under 2", "2–3", "4–6", "7–10", "11–13", "14+"],
+
+  "ASMT_005": {
+    "ageRange": [],
+    "relevantDiagnoses": ["Autism Spectrum Disorder", "Global developmental delay", "Cerebral palsy", "Down syndrome", "Fragile X syndrome"]
+  },
+  "ASMT_018": {
+    "ageRange": ["Under 2", "2–3", "4–6"],
+    "relevantDiagnoses": ["Sensory processing difficulties", "Autism Spectrum Disorder"]
+  },
+  "ASMT_027": {
+    "ageRange": ["Under 2", "2–3", "4–6", "7–10"],
+    "relevantDiagnoses": []
+  },
+  "ASMT_028": {
+    "ageRange": ["Under 2", "2–3", "4–6"],
+    "relevantDiagnoses": ["Sensory processing difficulties", "Autism Spectrum Disorder"]
+  },
+  "ASMT_033": {
+    "ageRange": [],
+    "relevantDiagnoses": ["Autism Spectrum Disorder", "Under evaluation"]
+  },
+  "ASMT_034": {
+    "ageRange": ["7–10", "11–13", "14+"],
+    "relevantDiagnoses": []
+  },
+  "ASMT_035": {
+    "ageRange": ["7–10", "11–13", "14+"],
+    "relevantDiagnoses": ["ADHD", "Autism Spectrum Disorder"]
+  },
+  "ASMT_037": {
+    "ageRange": ["4–6", "7–10", "11–13", "14+"],
+    "relevantDiagnoses": []
+  },
+  "ASMT_038": {
+    "ageRange": ["4–6", "7–10", "11–13", "14+"],
+    "relevantDiagnoses": ["ADHD"]
+  },
+
+  "PROF_002": {
+    "ageRange": [],
+    "relevantDiagnoses": ["Autism Spectrum Disorder", "Global developmental delay", "Cerebral palsy", "Down syndrome", "Fragile X syndrome"]
+  },
+  "PROF_007": {
+    "ageRange": ["Under 2", "2–3", "4–6"],
+    "relevantDiagnoses": ["Sensory processing difficulties", "Autism Spectrum Disorder"]
+  },
+  "PROF_008": {
+    "ageRange": ["Under 2", "2–3", "4–6", "7–10"],
+    "relevantDiagnoses": []
+  },
+  "PROF_011": {
+    "ageRange": [],
+    "relevantDiagnoses": ["Autism Spectrum Disorder"]
+  },
+  "PROF_012": {
+    "ageRange": ["4–6", "7–10", "11–13", "14+"],
+    "relevantDiagnoses": ["Anxiety", "Autism Spectrum Disorder"]
+  },
+  "PROF_016": {
+    "ageRange": ["Under 2", "2–3"],
+    "relevantDiagnoses": []
+  },
+  "PROF_017": {
+    "ageRange": ["7–10", "11–13", "14+"],
+    "relevantDiagnoses": []
+  },
+  "PROF_018": {
+    "ageRange": ["7–10", "11–13", "14+"],
+    "relevantDiagnoses": []
+  },
+  "PROF_019": {
+    "ageRange": ["7–10", "11–13", "14+"],
+    "relevantDiagnoses": []
+  },
+  "PROF_020": {
+    "ageRange": ["Under 2", "2–3", "4–6"],
+    "relevantDiagnoses": []
+  },
+
+  "INT_009": {
+    "ageRange": [],
+    "relevantDiagnoses": ["Autism Spectrum Disorder", "Global developmental delay", "Cerebral palsy", "Down syndrome", "Fragile X syndrome"]
+  },
+  "INT_010": {
+    "ageRange": [],
+    "relevantDiagnoses": ["Autism Spectrum Disorder", "Global developmental delay"]
+  }
+}

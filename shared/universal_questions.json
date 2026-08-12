@@ -1,0 +1,64 @@
+[
+  {
+    "id": "child_age",
+    "category": "Child Profile",
+    "text": "How old is your child?",
+    "type": "choice",
+    "options": ["Under 2", "2–3", "4–6", "7–10", "11–13", "14+"]
+  },
+  {
+    "id": "diagnoses",
+    "category": "Child Profile",
+    "text": "Has your child received any diagnoses or evaluations?",
+    "helper": "Select all that apply. You can add your own too.",
+    "type": "multi",
+    "options": [
+      "Autism Spectrum Disorder", "ADHD", "Speech or language delay",
+      "Global developmental delay", "Intellectual disability",
+      "Sensory processing difficulties",
+      "Developmental coordination disorder / Dyspraxia",
+      "Anxiety", "OCD", "Epilepsy", "Cerebral palsy", "Down syndrome",
+      "Fragile X syndrome", "Hearing impairment", "Visual impairment",
+      "Under evaluation", "No formal diagnosis", "Prefer not to say"
+    ]
+  },
+  {
+    "id": "therapies",
+    "category": "Child Profile",
+    "text": "Is your child currently receiving any support or therapy?",
+    "type": "multi",
+    "options": [
+      "Speech therapy", "Occupational therapy", "Physical therapy",
+      "ABA therapy", "School-based supports / IEP",
+      "Counseling or psychology support", "Medication support",
+      "No current therapy"
+    ]
+  },
+  {
+    "id": "main_concern",
+    "category": "Child Profile",
+    "text": "What is your biggest concern right now?",
+    "type": "choice",
+    "options": [
+      "Communication", "Social interaction", "Behavior or meltdowns",
+      "Sensory difficulties", "Sleep", "Eating", "School or learning",
+      "Daily routines", "Attention or hyperactivity", "Not sure yet"
+    ]
+  },
+  {"id": "responds_to_name", "category": "Communication", "text": "How often does your child respond when their name is called?", "type": "scale", "direction": "positive"},
+  {"id": "communicates_needs", "category": "Communication", "text": "How does your child usually communicate their needs?", "type": "choice", "options": ["Mostly crying or pulling caregiver", "Gestures or pointing", "Single words", "Short phrases", "Full sentences", "AAC/device/signs"], "scoreMap": {"Mostly crying or pulling caregiver": 1, "Gestures or pointing": 2, "Single words": 3, "Short phrases": 4, "Full sentences": 5, "AAC/device/signs": 4}},
+  {"id": "simple_instructions", "category": "Communication", "text": "Can your child understand simple everyday instructions?", "type": "scale", "direction": "positive"},
+  {"id": "back_and_forth", "category": "Communication", "text": "Does your child engage in back-and-forth interaction?", "type": "scale", "direction": "positive"},
+  {"id": "eye_contact", "category": "Social Interaction", "text": "Does your child make eye contact when interacting with others?", "type": "scale", "direction": "positive"},
+  {"id": "points_to_share", "category": "Social Interaction", "text": "Does your child point to show you something interesting?", "type": "scale", "direction": "positive"},
+  {"id": "interest_children", "category": "Social Interaction", "text": "Does your child show interest in other children?", "type": "scale", "direction": "positive"},
+  {"id": "repetitive_behaviors", "category": "Repetitive Behaviors", "text": "Does your child repeat movements, sounds, or actions?", "type": "scale", "direction": "negative"},
+  {"id": "routine_change", "category": "Repetitive Behaviors", "text": "Does your child become upset when routines change?", "type": "scale", "direction": "negative"},
+  {"id": "frequent_meltdowns", "category": "Emotional Regulation", "text": "Does your child have frequent meltdowns when frustrated?", "type": "scale", "direction": "negative"},
+  {"id": "sensory_sensitivity", "category": "Sensory Processing", "text": "Is your child sensitive to sounds, textures, lights, smells, or touch?", "type": "scale", "direction": "negative"},
+  {"id": "sensory_seeking", "category": "Sensory Processing", "text": "Does your child seek strong sensory input?", "type": "scale", "direction": "negative"},
+  {"id": "overwhelmed_busy", "category": "Sensory Processing", "text": "Does your child become overwhelmed in busy or noisy environments?", "type": "scale", "direction": "negative"},
+  {"id": "sleep", "category": "Daily Function", "text": "Does your child sleep through the night consistently?", "type": "scale", "direction": "positive"},
+  {"id": "transitions", "category": "Daily Function", "text": "How smoothly does your child transition between activities?", "type": "scale", "direction": "positive"},
+  {"id": "emotional_regulation", "category": "Emotional Regulation", "text": "When frustrated, can your child calm down with caregiver support?", "type": "scale", "direction": "positive"}
+]

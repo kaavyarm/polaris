@@ -1,0 +1,293 @@
+"""
+Integration tests — require a real PostgreSQL database.
+
+Run with:
+  INTEGRATION_TESTS=1 DATABASE_URL=postgresql+asyncpg://... python -m pytest tests/test_integration.py -v
+
+In CI these run automatically via the backend-integration job in ci.yml.
+"""
+
+import asyncio
+import os
+import uuid
+
+import pytest
+from fastapi.testclient import TestClient
+
+INTEGRATION_TESTS = os.getenv("INTEGRATION_TESTS", "0") == "1"
+skip = pytest.mark.skipif(not INTEGRATION_TESTS, reason="Set INTEGRATION_TESTS=1 to run")
+
+
+# ── Fixtures ──────────────────────────────────────────────────────────────────
+
+async def _create_user_and_token() -> tuple[uuid.UUID, str]:
+    from app.database import AsyncSessionLocal
+    from app.models.user import User
+    from app.services.auth_service import _make_access_token
+
+    user = User(email=f"integration-{uuid.uuid4()}@test.polaris")
+    async with AsyncSessionLocal() as db:
+        db.add(user)
+        await db.commit()
+        await db.refresh(user)
+        user_id = user.id
+
+    token = _make_access_token(user_id)
+    return user_id, token
+
+
+@pytest.fixture(scope="module")
+def auth_headers():
+    if not INTEGRATION_TESTS:
+        return {}
+    _, token = asyncio.run(_create_user_and_token())
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture(scope="module")
+def client():
+    from app.main import app
+    with TestClient(app, raise_server_exceptions=True) as c:
+        yield c
+
+
+@pytest.fixture(scope="module")
+def child_id(client, auth_headers):
+    if not INTEGRATION_TESTS:
+        return None
+    resp = client.post(
+        "/children",
+        json={"name": "Integration Test Child"},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 201
+    return resp.json()["id"]
+
+
+@pytest.fixture(scope="module")
+def assessment_id(client, auth_headers, child_id):
+    if not INTEGRATION_TESTS:
+        return None
+    resp = client.post(
+        "/assessments",
+        json={"child_id": child_id},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 201
+    return resp.json()["id"]
+
+
+# ── Health ────────────────────────────────────────────────────────────────────
+
+@skip
+def test_health(client):
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "ok"
+    assert "queue_depth" in body
+
+
+# ── Auth — token validation ───────────────────────────────────────────────────
+
+@skip
+def test_unauthenticated_request_returns_401(client):
+    resp = client.get("/children")
+    assert resp.status_code == 403  # HTTPBearer returns 403 on missing creds
+
+
+@skip
+def test_invalid_token_returns_401(client):
+    resp = client.get("/children", headers={"Authorization": "Bearer bogus.token.here"})
+    assert resp.status_code == 401
+
+
+# ── Children ──────────────────────────────────────────────────────────────────
+
+@skip
+def test_create_child(client, auth_headers, child_id):
+    assert child_id is not None
+
+
+@skip
+def test_list_children(client, auth_headers, child_id):
+    resp = client.get("/children", headers=auth_headers)
+    assert resp.status_code == 200
+    ids = [c["id"] for c in resp.json()]
+    assert child_id in ids
+
+
+@skip
+def test_get_child(client, auth_headers, child_id):
+    resp = client.get(f"/children/{child_id}", headers=auth_headers)
+    assert resp.status_code == 200
+    assert resp.json()["name"] == "Integration Test Child"
+
+
+# ── Assessments ───────────────────────────────────────────────────────────────
+
+@skip
+def test_start_assessment(client, auth_headers, assessment_id):
+    assert assessment_id is not None
+
+
+@skip
+def test_start_assessment_for_unknown_child_returns_404(client, auth_headers):
+    resp = client.post(
+        "/assessments",
+        json={"child_id": str(uuid.uuid4())},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 404
+
+
+@skip
+def test_submit_responses(client, auth_headers, assessment_id):
+    responses = [
+        {"question_id": "responds_to_name", "answer": "Sometimes"},
+        {"question_id": "communicates_needs", "answer": "Gestures or pointing"},
+        {"question_id": "simple_instructions", "answer": "Often"},
+        {"question_id": "back_and_forth", "answer": "Rarely"},
+        {"question_id": "eye_contact", "answer": "Sometimes"},
+        {"question_id": "points_to_share", "answer": "Rarely"},
+        {"question_id": "interest_children", "answer": "Sometimes"},
+        {"question_id": "repetitive_behaviors", "answer": "Often"},
+        {"question_id": "routine_change", "answer": "Almost always"},
+        {"question_id": "frequent_meltdowns", "answer": "Often"},
+        {"question_id": "sensory_sensitivity", "answer": "Often"},
+        {"question_id": "sensory_seeking", "answer": "Sometimes"},
+        {"question_id": "overwhelmed_busy", "answer": "Often"},
+        {"question_id": "sleep", "answer": "Rarely"},
+        {"question_id": "transitions", "answer": "Rarely"},
+        {"question_id": "emotional_regulation", "answer": "Sometimes"},
+    ]
+    resp = client.post(
+        f"/assessments/{assessment_id}/responses",
+        json={"responses": responses},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200
+
+
+@skip
+def test_complete_assessment_returns_202(client, auth_headers, assessment_id):
+    resp = client.post(
+        f"/assessments/{assessment_id}/complete",
+        params={"main_concern": "Communication"},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 202
+    body = resp.json()
+    assert body["status"] == "pending"
+    assert "task_id" in body
+
+
+@skip
+def test_task_status_returns_pending_or_success(client, auth_headers, assessment_id):
+    resp = client.get(
+        f"/assessments/{assessment_id}/task-status",
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200
+    assert resp.json()["status"] in ("pending", "started", "success", "retry", "failure")
+
+
+@skip
+def test_complete_already_completed_returns_400(client, auth_headers, assessment_id):
+    # Completing again should fail (already enqueued/completed)
+    resp = client.post(
+        f"/assessments/{assessment_id}/complete",
+        headers=auth_headers,
+    )
+    assert resp.status_code == 400
+
+
+# ── Interactions ──────────────────────────────────────────────────────────────
+
+@skip
+def test_set_interaction(client, auth_headers, child_id):
+    resource_id = "TOOL-001"
+    resp = client.put(
+        f"/children/{child_id}/resources/{resource_id}/interaction",
+        json={"state": "saved"},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200
+    assert resp.json()["state"] == "saved"
+
+
+@skip
+def test_list_interactions(client, auth_headers, child_id):
+    resp = client.get(f"/children/{child_id}/resource-interactions", headers=auth_headers)
+    assert resp.status_code == 200
+    interactions = resp.json()["interactions"]
+    assert isinstance(interactions, list)
+    assert any(i["resource_id"] == "TOOL-001" for i in interactions)
+
+
+@skip
+def test_dismiss_interaction(client, auth_headers, child_id):
+    resource_id = "TOOL-002"
+    resp = client.put(
+        f"/children/{child_id}/resources/{resource_id}/interaction",
+        json={"state": "dismissed"},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200
+    assert resp.json()["state"] == "dismissed"
+
+
+# ── Journal ───────────────────────────────────────────────────────────────────
+
+@skip
+def test_create_journal_entry(client, auth_headers, child_id):
+    resp = client.post(
+        f"/children/{child_id}/journal",
+        json={
+            "domain_tag": "Communication",
+            "intensity": 4,
+            "free_text": "Had a hard time asking for snack",
+        },
+        headers=auth_headers,
+    )
+    assert resp.status_code == 201
+    body = resp.json()
+    assert body["domain_tag"] == "Communication"
+    assert body["intensity"] == 4
+
+
+@skip
+def test_list_journal_entries(client, auth_headers, child_id):
+    resp = client.get(f"/children/{child_id}/journal", headers=auth_headers)
+    assert resp.status_code == 200
+    entries = resp.json()
+    assert isinstance(entries, list)
+    assert len(entries) >= 1
+
+
+@skip
+def test_get_patterns(client, auth_headers, child_id):
+    resp = client.get(f"/children/{child_id}/patterns", headers=auth_headers)
+    assert resp.status_code == 200
+    assert isinstance(resp.json(), list)
+
+
+# ── Progress + Dashboard ──────────────────────────────────────────────────────
+
+@skip
+def test_get_progress(client, auth_headers, child_id):
+    resp = client.get(f"/children/{child_id}/progress", headers=auth_headers)
+    assert resp.status_code == 200
+    assert isinstance(resp.json(), list)
+
+
+@skip
+def test_get_dashboard(client, auth_headers, child_id):
+    resp = client.get(f"/children/{child_id}/dashboard", headers=auth_headers)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert "trajectory" in body
+    assert "domain_trends" in body
+    assert "outcome_rates" in body
+    assert "reassessment_prompts" in body
+    assert "active_patterns" in body

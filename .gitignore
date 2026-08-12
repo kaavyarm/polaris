@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+.venv/
+venv/
+
+# Environment secrets — NEVER commit actual values
+.env
+.env.local
+.env.production
+.env.staging
+.env.*.local
+!.env.example
+!.env.production.example
+
+# Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Playwright
+frontend/.playwright/
+frontend/test-results/
+frontend/playwright-report/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Backups
+*.sql.gz
+backups/
+
+# PgBouncer secrets (the .example counterpart is committed)
+infra/pgbouncer/userlist.txt
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
