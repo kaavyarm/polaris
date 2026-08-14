@@ -1,0 +1,16 @@
+frontend/node_modules
+frontend/dist
+tests/node_modules
+.git
+**/.venv
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+backend/tests
+**/*.egg-info
+**/.env
+backend/.env.*
+backend/celerybeat-schedule
