@@ -11,8 +11,8 @@ function JournalPage({ entries, patterns, loading, onAddEntry, onDeleteEntry, on
             <button className="journalPage__backBtn" onClick={onBack}>
               ← Support Plan
             </button>
-            <h1>Observation Journal</h1>
-            <p>Track daily observations to reveal patterns across domains.</p>
+            <h1>Journal</h1>
+            <p>Log moments — good and hard. Patterns appear over time.</p>
           </div>
 
           <JournalEntryForm onSubmit={onAddEntry} />

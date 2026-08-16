@@ -80,7 +80,7 @@ function ChildProfilePage({ childId, onStartAssessment, onViewSupport, onBack })
             Start new assessment
           </button>
           {child.domain_scores.length > 0 && (
-            <button className="primaryButton" style={{ marginTop: 0, background: "#0ea5e9" }} onClick={onViewSupport}>
+            <button className="primaryButton" style={{ marginTop: 0 }} onClick={onViewSupport}>
               View support plan
             </button>
           )}

@@ -1,4 +1,12 @@
 import { useState } from "react";
+import { DOMAIN_COLORS } from "../data/domainColors";
+
+const ENTRY_TYPES = [
+  { value: "behavior",         label: "Challenging moment",  emoji: "⚡", valence: "negative" },
+  { value: "observation",      label: "Positive moment",     emoji: "✨", valence: "positive" },
+  { value: "therapy_session",  label: "Therapy session",     emoji: "🧩", valence: "neutral"  },
+  { value: "milestone",        label: "Milestone!",          emoji: "🌟", valence: "positive" },
+];
 
 const DOMAINS = [
   "Communication",
@@ -7,90 +15,281 @@ const DOMAINS = [
   "Sensory Processing",
   "Emotional Regulation",
   "Daily Function",
+  "Other / Not sure",
+];
+
+const DOMAIN_MAP = {
+  "Other / Not sure": "Other",
+};
+
+const LOCATIONS = ["Home", "School", "Therapy", "Public", "Other"];
+
+const THERAPY_TYPES = [
+  "ABA / Behaviour therapy",
+  "Speech therapy",
+  "Occupational therapy",
+  "Physical therapy",
+  "Play therapy",
+  "Social skills group",
+  "Other",
 ];
 
 const INTENSITY_LABELS = {
-  1: "Mild",
-  2: "Moderate",
-  3: "Noticeable",
-  4: "Significant",
-  5: "Severe",
+  1: { label: "Barely noticeable", color: "#15803d" },
+  2: { label: "Mild",              color: "#65a30d" },
+  3: { label: "Moderate",          color: "#d97706" },
+  4: { label: "Significant",       color: "#dc2626" },
+  5: { label: "Most intense ever", color: "#7f1d1d" },
 };
 
 function JournalEntryForm({ onSubmit }) {
+  const [step, setStep] = useState(1);
+  const [entryType, setEntryType] = useState(null);
   const [domain, setDomain] = useState("");
-  const [intensity, setIntensity] = useState(3);
+  const [intensity, setIntensity] = useState(null);
   const [text, setText] = useState("");
+  const [location, setLocation] = useState("");
+  const [therapyType, setTherapyType] = useState("");
+  const [therapyHours, setTherapyHours] = useState("");
+  const [whatHelped, setWhatHelped] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const isTherapy = entryType?.value === "therapy_session";
+
+  function handleTypeSelect(type) {
+    setEntryType(type);
+    setStep(2);
+  }
+
+  function handleDomainSelect(d) {
+    setDomain(d);
+    setStep(3);
+  }
+
+  function handleIntensitySelect(n) {
+    setIntensity(n);
+    setStep(4);
+  }
+
+  function canSubmit() {
+    if (!entryType || !domain || !intensity) return false;
+    if (!text.trim()) return false;
+    return true;
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!domain) return;
+    if (!canSubmit()) {
+      setError("Please describe what happened before saving.");
+      return;
+    }
+    setError("");
     setSubmitting(true);
-    await onSubmit({ domain_tag: domain, intensity, free_text: text || null });
-    setText("");
+
+    const mappedDomain = DOMAIN_MAP[domain] || domain;
+    const structured = {};
+    if (location) structured.context_location = location;
+    if (isTherapy && therapyType) structured.therapy_type = therapyType;
+    if (isTherapy && therapyHours) structured.therapy_hours = parseFloat(therapyHours);
+    if (whatHelped.trim()) structured.what_helped = whatHelped.trim();
+
+    await onSubmit({
+      domain_tag: mappedDomain,
+      intensity,
+      valence: entryType.valence,
+      entry_type: entryType.value,
+      free_text: text.trim(),
+      structured_fields: Object.keys(structured).length ? structured : null,
+    });
+
+    // Reset
+    setStep(1);
+    setEntryType(null);
     setDomain("");
-    setIntensity(3);
+    setIntensity(null);
+    setText("");
+    setLocation("");
+    setTherapyType("");
+    setTherapyHours("");
+    setWhatHelped("");
     setSubmitting(false);
   }
 
   return (
     <form className="journalForm" onSubmit={handleSubmit}>
-      <h3 className="journalForm__title">Log an observation</h3>
-
-      <div className="journalForm__field">
-        <label className="journalForm__label">Domain</label>
-        <div className="journalForm__domainGrid">
-          {DOMAINS.map((d) => (
+      {/* Step 1 — Type */}
+      <div className="journalForm__step">
+        <p className="journalForm__stepLabel">What are you logging?</p>
+        <div className="journalForm__typeGrid">
+          {ENTRY_TYPES.map((t) => (
             <button
-              key={d}
+              key={t.value}
               type="button"
-              className={`journalForm__domainBtn${domain === d ? " journalForm__domainBtn--active" : ""}`}
-              onClick={() => setDomain(d)}
+              className={`journalForm__typeBtn${entryType?.value === t.value ? " journalForm__typeBtn--active" : ""} journalForm__typeBtn--${t.valence}`}
+              onClick={() => handleTypeSelect(t)}
             >
-              {d}
+              <span className="journalForm__typeEmoji">{t.emoji}</span>
+              <span className="journalForm__typeLabel">{t.label}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="journalForm__field">
-        <label className="journalForm__label">
-          Intensity — <span className="journalForm__intensityLabel">{INTENSITY_LABELS[intensity]}</span>
-        </label>
-        <div className="journalForm__intensityRow">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={`journalForm__intensityBtn${intensity === n ? " journalForm__intensityBtn--active" : ""}`}
-              onClick={() => setIntensity(n)}
-              aria-label={`Intensity ${n}: ${INTENSITY_LABELS[n]}`}
-            >
-              {n}
-            </button>
-          ))}
+      {step >= 2 && (
+        <div className="journalForm__step">
+          <p className="journalForm__stepLabel">Which area of development?</p>
+          <div className="journalForm__domainGrid">
+            {DOMAINS.map((d) => {
+              const colorKey = DOMAIN_MAP[d] || d;
+              const colors = DOMAIN_COLORS[colorKey] || DOMAIN_COLORS["Other"];
+              const active = domain === d;
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  className={`journalForm__domainBtn${active ? " journalForm__domainBtn--active" : ""}`}
+                  style={active ? { background: colors.bg, color: colors.text, borderColor: colors.border } : {}}
+                  onClick={() => handleDomainSelect(d)}
+                >
+                  {d}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="journalForm__field">
-        <label className="journalForm__label">Note (optional)</label>
-        <textarea
-          className="journalForm__textarea"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="What happened? Any context that might help…"
-          rows={3}
-        />
-      </div>
+      {step >= 3 && (
+        <div className="journalForm__step">
+          <p className="journalForm__stepLabel">
+            How intense was it?
+            {intensity && (
+              <span className="journalForm__intensityHint" style={{ color: INTENSITY_LABELS[intensity].color }}>
+                {" "}— {INTENSITY_LABELS[intensity].label}
+              </span>
+            )}
+          </p>
+          <div className="journalForm__intensityRow">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`journalForm__intensityBtn${intensity === n ? " journalForm__intensityBtn--active" : ""}`}
+                style={intensity === n ? { background: INTENSITY_LABELS[n].color, borderColor: INTENSITY_LABELS[n].color } : {}}
+                onClick={() => handleIntensitySelect(n)}
+                aria-label={`Intensity ${n}: ${INTENSITY_LABELS[n].label}`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
-      <button
-        type="submit"
-        className="journalForm__submit"
-        disabled={!domain || submitting}
-      >
-        {submitting ? "Saving…" : "Add entry"}
-      </button>
+      {step >= 4 && (
+        <>
+          <div className="journalForm__step">
+            <label className="journalForm__stepLabel" htmlFor="jf-text">
+              What happened?{" "}
+              <span className="journalForm__required">required</span>
+            </label>
+            <textarea
+              id="jf-text"
+              className="journalForm__textarea"
+              value={text}
+              onChange={(e) => { setText(e.target.value); setError(""); }}
+              placeholder={
+                isTherapy
+                  ? "What did you work on? Any wins or struggles to note…"
+                  : entryType?.valence === "positive"
+                  ? "What went well? What made this moment happen…"
+                  : "What triggered it? What happened before, during, and after…"
+              }
+              rows={3}
+            />
+            {error && <p className="journalForm__error">{error}</p>}
+          </div>
+
+          <div className="journalForm__extras">
+            <div className="journalForm__extraRow">
+              <p className="journalForm__extraLabel">Where were you? <span className="journalForm__optional">(optional)</span></p>
+              <div className="journalForm__pillRow">
+                {LOCATIONS.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    className={`journalForm__pill${location === l ? " journalForm__pill--active" : ""}`}
+                    onClick={() => setLocation(location === l ? "" : l)}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {isTherapy && (
+              <>
+                <div className="journalForm__extraRow">
+                  <p className="journalForm__extraLabel">Type of therapy <span className="journalForm__optional">(optional)</span></p>
+                  <div className="journalForm__pillRow">
+                    {THERAPY_TYPES.map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        className={`journalForm__pill${therapyType === t ? " journalForm__pill--active" : ""}`}
+                        onClick={() => setTherapyType(therapyType === t ? "" : t)}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="journalForm__extraRow">
+                  <label className="journalForm__extraLabel" htmlFor="jf-hours">
+                    How many hours? <span className="journalForm__optional">(optional)</span>
+                  </label>
+                  <input
+                    id="jf-hours"
+                    type="number"
+                    min="0.25"
+                    max="8"
+                    step="0.25"
+                    className="journalForm__hoursInput"
+                    value={therapyHours}
+                    onChange={(e) => setTherapyHours(e.target.value)}
+                    placeholder="e.g. 1.5"
+                  />
+                </div>
+              </>
+            )}
+
+            {entryType?.valence === "negative" && (
+              <div className="journalForm__extraRow">
+                <label className="journalForm__extraLabel" htmlFor="jf-helped">
+                  What helped (if anything)? <span className="journalForm__optional">(optional)</span>
+                </label>
+                <textarea
+                  id="jf-helped"
+                  className="journalForm__textarea journalForm__textarea--sm"
+                  value={whatHelped}
+                  onChange={(e) => setWhatHelped(e.target.value)}
+                  placeholder="e.g. deep pressure, visual schedule, quiet space…"
+                  rows={2}
+                />
+              </div>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            className="journalForm__submit"
+            disabled={!canSubmit() || submitting}
+          >
+            {submitting ? "Saving…" : "Save entry"}
+          </button>
+        </>
+      )}
     </form>
   );
 }

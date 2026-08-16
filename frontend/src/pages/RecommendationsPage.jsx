@@ -8,7 +8,79 @@ import PatternsPanel from "../components/PatternsPanel";
 import { DOMAIN_LIST } from "../data/domainAssessmentQuestions";
 
 const SAVED_STATES = new Set(["saved", "helpful"]);
-const ALL_SECTIONS = ["Assessments", "Professionals", "Interventions", "Daily Tools & Techniques"];
+
+// Plain-language labels for each resource section
+const SECTION_CONFIG = {
+  Assessments: {
+    label: "Get an evaluation",
+    subtitle: "Professional assessments that will give you clearer answers",
+    emoji: "🔍",
+  },
+  Professionals: {
+    label: "Find someone to help",
+    subtitle: "Specialists who work with children like yours",
+    emoji: "🤝",
+  },
+  Interventions: {
+    label: "Approaches that may help",
+    subtitle: "Evidence-based strategies to try with support",
+    emoji: "💡",
+  },
+  "Daily Tools & Techniques": {
+    label: "Try this at home today",
+    subtitle: "Practical things you can start right now",
+    emoji: "🏠",
+  },
+};
+
+const ALL_SECTIONS = Object.keys(SECTION_CONFIG);
+const START_HERE_ORDER = ["Daily Tools & Techniques", "Interventions", "Professionals", "Assessments"];
+
+function StartHereStrip({ recommendations, interactions, onInteract, onResourceClick }) {
+  // Pick the top non-dismissed resource from each section, in priority order
+  const picks = [];
+  for (const section of START_HERE_ORDER) {
+    const list = recommendations[section] || [];
+    const top = list.find((r) => interactions?.[r.id] !== "dismissed");
+    if (top && picks.length < 3) picks.push({ ...top, _section: section });
+  }
+  if (!picks.length) return null;
+
+  return (
+    <div className="startHere">
+      <h2 className="startHere__title">Where to begin</h2>
+      <p className="startHere__subtitle">Your three highest-priority next steps</p>
+      <div className="startHere__cards">
+        {picks.map((resource) => {
+          const config = SECTION_CONFIG[resource._section];
+          const isSaved = SAVED_STATES.has(interactions?.[resource.id]);
+          return (
+            <div
+              key={resource.id}
+              className={`startHereCard${isSaved ? " startHereCard--saved" : ""}`}
+              onClick={() => onResourceClick(resource)}
+            >
+              <div className="startHereCard__badge">{config.emoji} {config.label}</div>
+              <h3 className="startHereCard__title">{resource.title}</h3>
+              {resource.reason && (
+                <p className="startHereCard__reason">{resource.reason}</p>
+              )}
+              <div className="startHereCard__footer">
+                <button
+                  className="startHereCard__save"
+                  onClick={(e) => { e.stopPropagation(); onInteract(resource.id, isSaved ? null : "saved"); }}
+                >
+                  {isSaved ? "✓ Saved" : "+ Save"}
+                </button>
+                <span className="startHereCard__cta">View details →</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function RecommendationsPage({
   domainScores,
@@ -39,17 +111,12 @@ function RecommendationsPage({
     return resources.filter((r) => interactions?.[r.id] !== "dismissed");
   }
 
-  const filtered = {
-    Assessments: filterForTab(recommendations.Assessments),
-    Professionals: filterForTab(recommendations.Professionals),
-    Interventions: filterForTab(recommendations.Interventions),
-    "Daily Tools & Techniques": filterForTab(recommendations["Daily Tools & Techniques"]),
-  };
+  const filtered = {};
+  ALL_SECTIONS.forEach((s) => { filtered[s] = filterForTab(recommendations[s]); });
 
   const hasSubdomainData = Object.keys(subdomainScores).length > 0;
   const savedCount = Object.values(interactions ?? {}).filter((s) => SAVED_STATES.has(s)).length;
   const totalFiltered = ALL_SECTIONS.reduce((acc, s) => acc + filtered[s].length, 0);
-  const totalAll = ALL_SECTIONS.reduce((acc, s) => acc + recommendations[s].length, 0);
 
   function handleRestart() {
     if (window.confirm("Start over? Your current support plan and assessments will be cleared.")) {
@@ -63,24 +130,33 @@ function RecommendationsPage({
         <div className="recommendationsPage">
           <div className="recommendationsPage__header">
             <div className="recommendationsPage__titleRow">
-              <h1>Your Support Plan</h1>
+              <div>
+                <h1>Your Support Plan</h1>
+                <p className="recommendationsPage__subtitle">
+                  Personalised for your child
+                  {hasSubdomainData ? " · based on your detailed assessments" : ""}.
+                </p>
+              </div>
               <div className="recommendationsPage__navBtns">
                 <button className="journalNavBtn" onClick={onOpenJournal}>
-                  Journal {patterns?.length > 0 ? `· ${patterns.length} pattern${patterns.length > 1 ? "s" : ""}` : ""}
+                  {patterns?.length > 0 ? `📓 Journal · ${patterns.length} pattern${patterns.length > 1 ? "s" : ""}` : "📓 Journal"}
                 </button>
                 <button className="journalNavBtn" onClick={onOpenDashboard}>
-                  Progress
+                  📊 Progress
                 </button>
               </div>
             </div>
-            <p>
-              Based on your responses
-              {hasSubdomainData ? " and deep-dive assessments" : ""}.
-            </p>
           </div>
 
-          {patterns?.length > 0 && (
-            <PatternsPanel patterns={patterns} />
+          {patterns?.length > 0 && <PatternsPanel patterns={patterns} />}
+
+          {activeTab === "all" && (
+            <StartHereStrip
+              recommendations={recommendations}
+              interactions={interactions}
+              onInteract={onInteract}
+              onResourceClick={setSelectedResource}
+            />
           )}
 
           <div className="recommendationsTabs">
@@ -88,7 +164,7 @@ function RecommendationsPage({
               className={`recommendationsTab${activeTab === "all" ? " recommendationsTab--active" : ""}`}
               onClick={() => setActiveTab("all")}
             >
-              All ({totalAll})
+              All resources
             </button>
             <button
               className={`recommendationsTab${activeTab === "saved" ? " recommendationsTab--active" : ""}`}
@@ -102,8 +178,8 @@ function RecommendationsPage({
             <div className="emptyState">
               <p className="emptyState__text">
                 {activeTab === "saved"
-                  ? "No saved resources yet. Use the \"Save\" button on any recommendation to track resources you want to try."
-                  : "No specific resources matched yet. Try completing a domain deep-dive to get targeted recommendations."}
+                  ? "Nothing saved yet. Hit \"+ Save\" on any resource you want to come back to."
+                  : "No resources matched yet. Try completing a deep-dive for one of the domains below."}
               </p>
             </div>
           ) : (
@@ -113,6 +189,7 @@ function RecommendationsPage({
                   <RecommendationSection
                     key={section}
                     type={section}
+                    config={SECTION_CONFIG[section]}
                     resources={filtered[section]}
                     onResourceClick={setSelectedResource}
                     interactions={interactions}
@@ -123,8 +200,8 @@ function RecommendationsPage({
 
               {activeTab === "all" && (
                 <div className="recommendationsPage__domains">
-                  <h2>Explore by Domain</h2>
-                  <p>Complete a deep-dive assessment for any domain to unlock more targeted recommendations.</p>
+                  <h2>Go deeper by area</h2>
+                  <p>Complete a deep-dive for any area to unlock more targeted recommendations.</p>
                   <div className="domainCards">
                     {DOMAIN_LIST.map((domain) => (
                       <DomainAssessmentCard
