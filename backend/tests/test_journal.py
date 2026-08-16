@@ -28,16 +28,19 @@ ALL_LOW = {
 
 # ── Domain tag constants ──────────────────────────────────────────────────────
 
-class TestDomainTags:
-    def test_six_domain_tags_defined(self):
-        assert len(DOMAIN_TAGS) == 6
+SCORING_DOMAINS = {
+    "Communication", "Social Interaction", "Repetitive Behaviors",
+    "Sensory Processing", "Emotional Regulation", "Daily Function",
+}
 
-    def test_domain_tags_match_scoring_domains(self):
-        expected = {
-            "Communication", "Social Interaction", "Repetitive Behaviors",
-            "Sensory Processing", "Emotional Regulation", "Daily Function",
-        }
-        assert set(DOMAIN_TAGS) == expected
+
+class TestDomainTags:
+    def test_domain_tags_include_all_scoring_domains(self):
+        assert SCORING_DOMAINS.issubset(set(DOMAIN_TAGS))
+
+    def test_other_tag_present_as_fallback(self):
+        # "Other" is a generic catch-all for the journal UI; not a scoring domain
+        assert "Other" in DOMAIN_TAGS
 
 
 # ── Pattern detection thresholds ──────────────────────────────────────────────
@@ -102,10 +105,15 @@ class TestComputeJournalBoosts:
             if has_com and has_sen:
                 assert boost == 2 * JOURNAL_BOOST
 
-    def test_all_six_domains_produce_boosts(self):
-        for domain in DOMAIN_TAGS:
+    def test_all_scoring_domains_produce_boosts(self):
+        for domain in SCORING_DOMAINS:
             boosts = compute_journal_boosts({domain})
             assert len(boosts) > 0, f"No boosts produced for domain: {domain}"
+
+    def test_other_domain_produces_no_boosts(self):
+        # "Other" is a catch-all tag with no resource mapping
+        boosts = compute_journal_boosts({"Other"})
+        assert len(boosts) == 0
 
 
 # ── Journal boosts applied in get_recommendations ────────────────────────────
