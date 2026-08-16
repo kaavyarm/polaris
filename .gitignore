@@ -39,12 +39,14 @@ backups/
 # PgBouncer secrets (the .example counterpart is committed)
 infra/pgbouncer/userlist.txt
 
-# IDE
+# IDE / AI tools
 .idea/
 .vscode/
+.claude/
 *.swp
 *.swo
 
 # OS
 .DS_Store
 Thumbs.db
+.vercel
