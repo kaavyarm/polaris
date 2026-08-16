@@ -60,7 +60,9 @@ export function useJournal(childId) {
       .then((data) => {
         setEntries(data.entries);
       })
-      .catch(() => {})
+      .catch((err) => {
+        console.error("Failed to load journal entries:", err);
+      })
       .finally(() => setLoading(false));
   }, [childId]);
 
@@ -91,7 +93,9 @@ export function useJournal(childId) {
     async (entryId) => {
       setEntries((prev) => prev.filter((e) => e.id !== entryId));
       if (childId && tokenStore.isLoggedIn() && !String(entryId).startsWith("local_")) {
-        deleteJournalEntry(childId, entryId).catch(() => {});
+        deleteJournalEntry(childId, entryId).catch((err) => {
+          console.error("Failed to delete journal entry:", err);
+        });
       }
     },
     [childId]

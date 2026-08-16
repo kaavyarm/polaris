@@ -67,6 +67,18 @@ function App() {
 
   const assessmentCompletedRef = useRef(false);
 
+  // Handle magic-link verify redirect: /auth/verify?token=...
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+    if (!token) return;
+    window.history.replaceState({}, "", window.location.pathname);
+    auth.verify(token).then((ok) => {
+      if (ok) handleAuthSuccess();
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Fire once on mount: detect first vs. return visit
   useEffect(() => {
     const isReturn = !!localStorage.getItem("polaris_first_visit");
@@ -145,7 +157,7 @@ function App() {
           assessment.universalAnswers["main_concern"]
         );
       } catch (err) {
-        console.warn("Backend sync failed for domain assessment:", err);
+        console.error("Backend sync failed for domain assessment:", err);
       }
     }
 
@@ -220,7 +232,7 @@ function App() {
           pollUntilDone(assessmentId);
         }
       } catch (err) {
-        console.warn("Backend sync failed for assessment completion:", err);
+        console.error("Backend sync failed for assessment completion:", err);
       }
     }
 

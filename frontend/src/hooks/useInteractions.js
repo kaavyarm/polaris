@@ -32,7 +32,9 @@ export function useInteractions(childId) {
         for (const i of data.interactions) remote[i.resource_id] = i.state;
         setInteractions((prev) => ({ ...prev, ...remote }));
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.error("Failed to load interactions:", err);
+      });
   }, [childId]);
 
   const interact = useCallback(
@@ -50,7 +52,9 @@ export function useInteractions(childId) {
       if (childId && tokenStore.isLoggedIn()) {
         const resolvedState =
           interactions[resourceId] === state ? "viewed" : state;
-        setInteraction(childId, resourceId, resolvedState, snapshotId).catch(() => {});
+        setInteraction(childId, resourceId, resolvedState, snapshotId).catch((err) => {
+          console.error("Failed to sync interaction:", err);
+        });
       }
     },
     [childId, interactions]
