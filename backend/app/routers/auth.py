@@ -19,9 +19,10 @@ async def request_magic_link(
 ):
     service = AuthService(db)
     raw_token = await service.request_magic_link(body.email)
-    # In development, return the token directly so you can test without email.
-    # In production this endpoint returns nothing and emails the link instead.
-    return {"detail": "Magic link sent", "_dev_token": raw_token}
+    response: dict = {"detail": "Magic link sent"}
+    if not settings.resend_api_key:
+        response["_dev_token"] = raw_token
+    return response
 
 
 @router.post("/verify", response_model=TokenPair)

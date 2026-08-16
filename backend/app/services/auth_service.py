@@ -1,7 +1,7 @@
 """
 Magic-link auth flow:
-1. POST /auth/request  → create token, (stub) send email
-2. GET  /auth/verify   → validate token → return JWT + refresh token
+1. POST /auth/request  → create token, email link via Resend
+2. POST /auth/verify   → validate token → return JWT + refresh token
 3. POST /auth/refresh  → rotate refresh token → return new JWT
 4. POST /auth/logout   → revoke refresh token
 """
@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.repositories.user_repository import UserRepository
+from app.services.email_service import send_magic_link
 
 
 def _hash_token(token: str) -> str:
@@ -59,7 +60,7 @@ class AuthService:
         await self.repo.create_magic_link_token(user.id, token_hash, expires_at)
         await self.db.commit()
 
-        # TODO: send email with link = f"{settings.frontend_url}/auth/verify?token={raw_token}"
+        send_magic_link(user.email, raw_token)
         return raw_token
 
     async def verify_magic_link(self, raw_token: str) -> tuple[str, str] | None:

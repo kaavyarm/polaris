@@ -2,8 +2,7 @@ import { useState } from "react";
 
 function AuthPage({ auth, onAuthenticated }) {
   const [email, setEmail] = useState("");
-  const [token, setToken] = useState("");
-  const [step, setStep] = useState("email"); // "email" | "token"
+  const [step, setStep] = useState("email"); // "email" | "sent"
   const [devToken, setDevToken] = useState(null);
 
   async function handleSendLink(e) {
@@ -11,13 +10,13 @@ function AuthPage({ auth, onAuthenticated }) {
     const res = await auth.sendLink(email);
     if (res) {
       setDevToken(res._dev_token ?? null);
-      setStep("token");
+      setStep("sent");
     }
   }
 
-  async function handleVerify(e) {
-    e.preventDefault();
-    const ok = await auth.verify(token);
+  async function handleDevVerify() {
+    if (!devToken) return;
+    const ok = await auth.verify(devToken);
     if (ok) onAuthenticated();
   }
 
@@ -26,10 +25,10 @@ function AuthPage({ auth, onAuthenticated }) {
       <section className="shell">
         {step === "email" ? (
           <form onSubmit={handleSendLink}>
-            <p className="eyebrow">Polaris</p>
-            <h1>Sign in to save your progress</h1>
+            <div className="welcomeScreen__icon">🌟</div>
+            <h1>Sign in to Polaris</h1>
             <p className="helper">
-              Enter your email and we'll send a sign-in link. No password needed.
+              Enter your email and we'll send you a sign-in link. No password needed.
             </p>
             <input
               className="otherInput"
@@ -38,51 +37,41 @@ function AuthPage({ auth, onAuthenticated }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
+              autoFocus
             />
-            {auth.error && <p style={{ color: "#dc2626", marginTop: 8 }}>{auth.error}</p>}
+            {auth.error && (
+              <p style={{ color: "#dc2626", marginTop: 8, fontSize: 14 }}>{auth.error}</p>
+            )}
             <button className="primaryButton" type="submit" disabled={auth.loading}>
               {auth.loading ? "Sending…" : "Send sign-in link"}
             </button>
           </form>
         ) : (
-          <form onSubmit={handleVerify}>
-            <p className="eyebrow">Check your email</p>
-            <h1>Enter your sign-in code</h1>
-            <p className="helper">
-              Paste the token from the sign-in link (or from the{" "}
-              <code>_dev_token</code> in the API response during development).
+          <div className="authSent">
+            <div className="authSent__icon">📬</div>
+            <h1 className="authSent__title">Check your inbox</h1>
+            <p className="authSent__body">
+              We sent a sign-in link to <strong>{email}</strong>.
+              Click the link in that email to continue — it expires in 15 minutes.
             </p>
+            <p className="authSent__hint">
+              Can't find it? Check your spam folder, or{" "}
+              <button type="button" className="authSent__retry" onClick={() => setStep("email")}>
+                try a different email
+              </button>
+              .
+            </p>
+
             {devToken && (
-              <p
-                className="modal__reason"
-                style={{ cursor: "pointer" }}
-                onClick={() => setToken(devToken)}
-              >
-                <span className="modal__reasonLabel">Dev mode — click to fill: </span>
-                {devToken}
-              </p>
+              <div className="authSent__devBanner">
+                <span className="authSent__devLabel">Dev mode</span>
+                <span className="authSent__devNote">No email configured — </span>
+                <button type="button" className="authSent__devBtn" onClick={handleDevVerify}>
+                  click to sign in
+                </button>
+              </div>
             )}
-            <input
-              className="otherInput"
-              type="text"
-              placeholder="Paste token here"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              required
-            />
-            {auth.error && <p style={{ color: "#dc2626", marginTop: 8 }}>{auth.error}</p>}
-            <button className="primaryButton" type="submit" disabled={auth.loading}>
-              {auth.loading ? "Verifying…" : "Sign in"}
-            </button>
-            <button
-              type="button"
-              className="backBtn"
-              style={{ marginLeft: 12 }}
-              onClick={() => setStep("email")}
-            >
-              Back
-            </button>
-          </form>
+          </div>
         )}
       </section>
     </main>
