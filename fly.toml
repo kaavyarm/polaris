@@ -1,6 +1,9 @@
 app = "polaris-api-km"
 primary_region = "iad"
 
+[deploy]
+  release_command = "alembic upgrade head"
+
 [build]
   dockerfile = "backend/Dockerfile"
   build-target = "runtime"
