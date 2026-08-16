@@ -137,6 +137,10 @@ async def get_task_status(
     if not task:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No task found for this assessment")
 
+    child = await ChildRepository(db).get_by_id(task.child_id, user_id)
+    if not child:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
+
     return TaskStatusOut(
         task_id=task.id,
         assessment_id=task.assessment_id,

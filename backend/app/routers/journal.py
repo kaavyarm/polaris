@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.dependencies import current_user_id
-from app.models.journal import DOMAIN_TAGS
+from app.models.journal import DOMAIN_TAGS, ENTRY_TYPES, VALENCES
 from app.repositories.child_repository import ChildRepository
 from app.repositories.journal_repository import JournalRepository, PatternRepository
 from app.schemas.journal import (
@@ -43,12 +43,24 @@ async def create_journal_entry(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"domain_tag must be one of: {', '.join(DOMAIN_TAGS)}",
         )
+    if body.valence and body.valence not in VALENCES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"valence must be one of: {', '.join(VALENCES)}",
+        )
+    if body.entry_type and body.entry_type not in ENTRY_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"entry_type must be one of: {', '.join(ENTRY_TYPES)}",
+        )
 
     journal_repo = JournalRepository(db)
     entry = await journal_repo.create(
         child_id=child_id,
         domain_tag=body.domain_tag,
         intensity=body.intensity,
+        valence=body.valence,
+        entry_type=body.entry_type,
         free_text=body.free_text,
         structured_fields=body.structured_fields,
         occurred_at=body.occurred_at,
@@ -65,6 +77,8 @@ async def create_journal_entry(
         id=entry.id,
         domain_tag=entry.domain_tag,
         intensity=entry.intensity,
+        valence=entry.valence,
+        entry_type=entry.entry_type,
         free_text=entry.free_text,
         structured_fields=entry.structured_fields,
         occurred_at=entry.occurred_at,
@@ -87,6 +101,8 @@ async def list_journal_entries(
                 id=e.id,
                 domain_tag=e.domain_tag,
                 intensity=e.intensity,
+                valence=e.valence,
+                entry_type=e.entry_type,
                 free_text=e.free_text,
                 structured_fields=e.structured_fields,
                 occurred_at=e.occurred_at,

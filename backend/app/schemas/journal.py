@@ -5,9 +5,11 @@ from pydantic import BaseModel, Field
 
 
 class JournalEntryCreate(BaseModel):
-    domain_tag: str
+    domain_tag: str = Field(..., min_length=1, max_length=100)
     intensity: int = Field(..., ge=1, le=5)
-    free_text: str | None = None
+    valence: str | None = Field(None, max_length=50)
+    entry_type: str | None = Field(None, max_length=50)
+    free_text: str | None = Field(None, max_length=5000)
     structured_fields: dict | None = None
     occurred_at: datetime | None = None
 
@@ -16,6 +18,8 @@ class JournalEntryResponse(BaseModel):
     id: uuid.UUID
     domain_tag: str
     intensity: int
+    valence: str | None
+    entry_type: str | None
     free_text: str | None
     structured_fields: dict | None
     occurred_at: datetime

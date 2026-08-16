@@ -1,16 +1,16 @@
 import uuid
 from datetime import date, datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ChildCreate(BaseModel):
-    name: str
+    name: str = Field(..., min_length=1, max_length=100)
     date_of_birth: date | None = None
 
 
 class ChildUpdate(BaseModel):
-    name: str | None = None
+    name: str | None = Field(None, min_length=1, max_length=100)
     date_of_birth: date | None = None
 
 

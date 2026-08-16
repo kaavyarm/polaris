@@ -14,7 +14,11 @@ DOMAIN_TAGS = [
     "Sensory Processing",
     "Emotional Regulation",
     "Daily Function",
+    "Other",
 ]
+
+ENTRY_TYPES = ["observation", "therapy_session", "milestone", "behavior"]
+VALENCES = ["positive", "negative", "neutral"]
 
 
 class JournalEntry(Base):
@@ -26,6 +30,8 @@ class JournalEntry(Base):
     )
     domain_tag: Mapped[str] = mapped_column(String(50), nullable=False)
     intensity: Mapped[int] = mapped_column(SmallInteger, nullable=False)  # 1–5
+    valence: Mapped[str | None] = mapped_column(String(20), nullable=True)   # positive | negative | neutral
+    entry_type: Mapped[str | None] = mapped_column(String(30), nullable=True) # observation | therapy_session | milestone | behavior
     free_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     structured_fields: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     occurred_at: Mapped[datetime] = mapped_column(

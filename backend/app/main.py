@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
@@ -17,6 +19,8 @@ from app.routers import (
     progress,
     recommendations,
 )
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Polaris API", version="0.1.0")
 
@@ -52,5 +56,5 @@ async def health():
         queue_depth = int(await r.llen("celery"))
         await r.aclose()
     except Exception:
-        pass
+        logger.warning("Health check: could not reach Redis", exc_info=True)
     return {"status": "ok", "queue_depth": queue_depth}

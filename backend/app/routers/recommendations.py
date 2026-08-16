@@ -1,7 +1,10 @@
 import json
+import logging
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
+
+logger = logging.getLogger(__name__)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -37,6 +40,7 @@ async def _cache_get(key: str) -> str | None:
         await r.aclose()
         return data.decode() if data else None
     except Exception:
+        logger.warning("Cache get failed for key %s", key, exc_info=True)
         return None
 
 
@@ -50,7 +54,7 @@ async def _cache_set(key: str, value: str) -> None:
         await r.setex(key, settings.recommendation_cache_ttl, value)
         await r.aclose()
     except Exception:
-        pass
+        logger.warning("Cache set failed for key %s", key, exc_info=True)
 
 
 def _resources_from_sections(sections: dict) -> list[RecommendedResource]:
