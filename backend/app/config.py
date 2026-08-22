@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     rate_limit_complete: str = "10/hour"
     recommendation_cache_ttl: int = 0  # seconds; 0 = disabled
     resend_api_key: str = ""
-    email_from: str = "hello@polaris.app"
+    email_from: str = "onboarding@resend.dev"
 
     @field_validator("jwt_secret")
     @classmethod
