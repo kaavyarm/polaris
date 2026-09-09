@@ -16,7 +16,7 @@ Final score = (is_primary_domain * W_PRIMARY)
 """
 
 from __future__ import annotations
-
+from heapq import nlargest
 import json
 from pathlib import Path
 
@@ -419,13 +419,26 @@ def get_recommendations(
             "ranking_components": {**components, "total_score": score},
         })
 
-    matched.sort(key=lambda r: r["ranking_components"]["total_score"], reverse=True)
 
     return {
-        "Assessments": [r for r in matched if r["type"] == "Assessment"][:MAX_PER_SECTION],
-        "Professionals": [r for r in matched if r["type"] == "Professional"][:MAX_PER_SECTION],
-        "Interventions": [r for r in matched if r["type"] == "Intervention"][:MAX_PER_SECTION],
-        "Daily Tools & Techniques": [
-            r for r in matched if r["type"] == "Daily Tools & Techniques"
-        ][:MAX_PER_SECTION],
+        "Assessments": nlargest(
+            MAX_PER_SECTION,
+            (r for r in matched if r["type"] == "Assessment"),
+            key=lambda r: r["ranking_components"]["total_score"],
+        ),
+        "Professionals": nlargest(
+            MAX_PER_SECTION,
+            (r for r in matched if r["type"] == "Professional"),
+            key=lambda r: r["ranking_components"]["total_score"],
+        ),
+        "Interventions": nlargest(
+            MAX_PER_SECTION,
+            (r for r in matched if r["type"] == "Intervention"),
+            key=lambda r: r["ranking_components"]["total_score"],
+        ),
+        "Daily Tools & Techniques": nlargest(
+            MAX_PER_SECTION,
+            (r for r in matched if r["type"] == "Daily Tools & Techniques"),
+            key=lambda r: r["ranking_components"]["total_score"],
+        ),
     }
