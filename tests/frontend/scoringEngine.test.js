@@ -3,7 +3,7 @@ import {
   scoreScale,
   calculateSectionScores,
   getSupportLevel,
-} from "../../frontend/src/logic/scoringEngine.js";
+} from "../../frontend/src/logic/scoringEngine";
 
 describe("scoreScale", () => {
   it("maps Never→0, Rarely→1, Sometimes→2.5, Often→4, Almost always→5 for positive direction", () => {

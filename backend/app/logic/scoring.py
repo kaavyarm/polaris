@@ -1,5 +1,5 @@
 """
-Python port of frontend/src/logic/scoringEngine.js and domainAssessmentEngine.js.
+Python port of frontend/src/logic/scoringEngine.ts and domainAssessmentEngine.ts.
 Server is the authoritative scorer — results here must match the JS engine output.
 """
 

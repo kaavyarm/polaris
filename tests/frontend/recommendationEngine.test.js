@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getRecommendations } from "../../frontend/src/logic/recommendationEngine.js";
+import { getRecommendations } from "../../frontend/src/logic/recommendationEngine";
 
 const ALL_DOMAINS_LOW = {
   Communication: 20,

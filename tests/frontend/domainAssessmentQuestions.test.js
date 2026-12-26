@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   domainAssessmentQuestions,
   DOMAIN_LIST,
-} from "../../frontend/src/data/domainAssessmentQuestions.js";
+} from "../../frontend/src/data/domainAssessmentQuestions";
 
 const VALID_SUBDOMAIN_PREFIXES = new Set(["COM", "SOC", "RRB", "SEN", "EMO", "DLY"]);
 

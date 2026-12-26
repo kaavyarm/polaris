@@ -12,7 +12,7 @@ React + Vite single-page application. Deployed to Vercel.
 
 **Offline-first.** `localStorage` is the primary store during an active assessment session. The backend is additive — it persists data and provides longitudinal progress, but the core flow works without an account.
 
-**No router.** The app is a single linear flow (onboarding → recommendations → journal/dashboard). Page state is managed with a single `page` string in `App.jsx`, which keeps the bundle small and avoids over-engineering a mostly sequential UX.
+**No router.** The app is a single linear flow (onboarding → recommendations → journal/dashboard). Page state is managed with a single `page` string in `App.tsx`, which keeps the bundle small and avoids over-engineering a mostly sequential UX.
 
 **Optimistic updates.** Journal entries and resource interactions update local state immediately and sync to the backend in the background. Failed syncs are logged but don't surface as errors to the user — the local state is always the source of truth for the current session.
 

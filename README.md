@@ -53,7 +53,7 @@ See [`docs/architecture.md`](docs/architecture.md) for a full breakdown.
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 19, Vite 8 |
+| Frontend | React 19, TypeScript, Vite 8 |
 | Backend | FastAPI, SQLAlchemy 2.0 (async), Alembic |
 | Database | PostgreSQL 16 |
 | Queue | Celery + Redis |
