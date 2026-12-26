@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resourceLibrary } from "../../frontend/src/data/resourceLibrary.js";
+import { resourceLibrary } from "../../frontend/src/data/resourceLibrary";
 
 const VALID_TYPES = new Set([
   "Assessment",

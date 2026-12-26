@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { calculateSubdomainScores } from "../../frontend/src/logic/domainAssessmentEngine.js";
-import { domainAssessmentQuestions } from "../../frontend/src/data/domainAssessmentQuestions.js";
+import { calculateSubdomainScores } from "../../frontend/src/logic/domainAssessmentEngine";
+import { domainAssessmentQuestions } from "../../frontend/src/data/domainAssessmentQuestions";
 
 // SCALE_VALUE used by the engine: Never=1, Rarely=2, Sometimes=3, Often=4, Almost always=5
 // positive contribution = val; negative contribution = 6 - val

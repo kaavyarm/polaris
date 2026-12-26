@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { buildAdaptiveQuestions } from "../../frontend/src/logic/adaptiveEngine.js";
-import { MAX_ADAPTIVE_QUESTIONS } from "../../frontend/src/utils/constants.js";
+import { buildAdaptiveQuestions } from "../../frontend/src/logic/adaptiveEngine";
+import { MAX_ADAPTIVE_QUESTIONS } from "../../frontend/src/utils/constants";
 
 describe("buildAdaptiveQuestions", () => {
   it("returns an empty array when age, diagnoses, and scores are all absent", () => {

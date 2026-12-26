@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { resourceLibrary } from "../../frontend/src/data/resourceLibrary.js";
-import { getLocalHelp, getResourceLinks } from "../../frontend/src/data/resourceLinks.js";
-import { getRecommendations } from "../../frontend/src/logic/recommendationEngine.js";
+import { resourceLibrary } from "../../frontend/src/data/resourceLibrary";
+import { getLocalHelp, getResourceLinks } from "../../frontend/src/data/resourceLinks";
+import { getRecommendations } from "../../frontend/src/logic/recommendationEngine";
 
 const byId = (id) => resourceLibrary.find((r) => r.id === id);
 

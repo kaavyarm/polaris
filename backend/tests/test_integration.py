@@ -124,7 +124,7 @@ def test_invalid_token_returns_401(client):
 
 @skip
 def test_magic_link_sign_in(client, monkeypatch):
-    """Request a link, then verify and refresh the way frontend/src/services/api.js does."""
+    """Request a link, then verify and refresh the way frontend/src/services/api.ts does."""
     from app.config import settings
 
     # Without a Resend key nothing is emailed and the API returns the token directly

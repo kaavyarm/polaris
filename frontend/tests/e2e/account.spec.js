@@ -10,6 +10,8 @@ const CHILD = {
 
 const suggestBodies = [];
 const saved = [];
+const deepDives = [];
+const interactionStates = [];
 
 /** Signs in through the magic-link URL against a stubbed API. Returns the requests it received. */
 async function signIn(page, { children }) {
@@ -37,6 +39,14 @@ async function signIn(page, { children }) {
       return reply({ id: "e1", created_at: new Date(), occurred_at: new Date(), ...request.postDataJSON() }, 201);
     }
     if (path.endsWith("/journal")) return reply({ entries: [] });
+    if (path.endsWith("/complete-domain")) {
+      deepDives.push(request.postDataJSON());
+      return reply({ id: "a1" });
+    }
+    if (path.endsWith("/interaction")) {
+      interactionStates.push(request.postDataJSON().state);
+      return reply({});
+    }
     if (path.endsWith("/resource-interactions")) return reply({ interactions: [] });
     return reply({ detail: "not stubbed" }, 404);
   });
@@ -63,16 +73,46 @@ test("deleting an account asks first, then clears this browser", async ({ page }
   expect(tokens).toBeNull();
 });
 
-test("journal suggestions are reviewed and edited before saving", async ({ page }) => {
+/** Signs in and jumps to a finished assessment instead of answering every question again. */
+async function openSupportPlan(page) {
   await signIn(page, { children: [CHILD] });
   await expect(page.getByRole("heading", { name: "Sam" })).toBeVisible();
-  // Jump to a finished assessment instead of answering every question again
   await page.evaluate(() => {
     localStorage.setItem("polaris_consent", JSON.stringify({ version: 1, analytics: false }));
     localStorage.setItem("polaris_phase", JSON.stringify("adaptive"));
     localStorage.setItem("polaris_currentIndex", "99");
+    localStorage.setItem("polaris_universalAnswers", JSON.stringify({ responds_to_name: "Never" }));
+    localStorage.setItem("polaris_activeAssessmentId", JSON.stringify("a1"));
   });
   await page.goto("/");
+}
+
+test("a deep dive saves the parent's answers to their account", async ({ page }) => {
+  await openSupportPlan(page);
+  await page.getByRole("button", { name: "Deep dive" }).first().click();
+  const heading = page.getByRole("heading", { level: 1 });
+  while (await page.getByText("Deep assessment").isVisible()) {
+    const before = (await heading.textContent()) ?? "";
+    await page.getByRole("button", { name: "Rarely", exact: true }).click();
+    await expect(heading.filter({ hasText: before })).toHaveCount(0);
+  }
+  await expect(page.getByRole("button", { name: "Redo assessment" })).toBeVisible();
+  expect(deepDives).toHaveLength(1);
+  expect(Object.keys(deepDives[0]).length).toBeGreaterThan(5);
+  expect(new Set(Object.values(deepDives[0]))).toEqual(new Set(["Rarely"]));
+});
+
+test("a saved next step can be un-saved", async ({ page }) => {
+  await openSupportPlan(page);
+  const card = page.locator(".startHereCard").first();
+  await card.getByRole("button", { name: "+ Save" }).click();
+  await card.getByRole("button", { name: "✓ Saved" }).click();
+  await expect(card.getByRole("button", { name: "+ Save" })).toBeVisible();
+  await expect.poll(() => interactionStates).toEqual(["saved", "viewed"]);
+});
+
+test("journal suggestions are reviewed and edited before saving", async ({ page }) => {
+  await openSupportPlan(page);
   await page.getByRole("button", { name: /Journal/ }).click();
   await page.getByRole("button", { name: /Challenging moment/ }).click();
 
