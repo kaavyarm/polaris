@@ -47,6 +47,8 @@ Polaris's support domains are informed by — but do not replicate — published
 - Diagnosis information is self-reported for filtering/personalisation only — it is not stored as a clinical record.
 - Journal entries contain only family-authored free text and domain tags, not clinician notes.
 
+- Journal suggestions are optional and off unless the operator sets a key. When a signed-in parent presses Suggest, only the text in that box goes to Anthropic's Claude API, never the name, age, diagnoses or account. The screen says so, asks for no names, and says it may be kept for up to 30 days. The parent reviews and edits every suggestion before saving.
+
 ---
 
 ## Consent and transparency

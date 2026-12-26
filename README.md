@@ -22,6 +22,8 @@ Parents answer a 20-question adaptive assessment about their child's needs acros
 
 3. **Observation journal** — Parents log moments (good and hard) with intensity ratings. The backend detects patterns over 14-day rolling windows and surfaces them on the dashboard and in the recommendation ranking.
 
+   Signed-in parents can also describe a moment in their own words and have Claude suggest the area, intensity and a summary, which they check before saving. See the [test set and scorer](backend/evals/journal/README.md).
+
 4. **Progress tracking** — Each completed assessment creates a snapshot. Domain trends (improving / stable / declining) are computed across snapshots and shown on a progress dashboard.
 
 5. **Magic-link auth** — Passwordless sign-in via Resend. JWT access tokens (60 min) with rotating refresh tokens (30 days).
@@ -132,7 +134,7 @@ cd backend && pytest tests/ -k "not integration"
 cd tests && npm test
 
 # Browser and accessibility tests
-cd frontend && npx playwright install chromium && npm run build && npm run test:e2e
+cd frontend && npx playwright install chromium && VITE_AI_SUGGESTIONS=true npm run build && npm run test:e2e
 ```
 
 ---

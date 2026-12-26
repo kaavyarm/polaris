@@ -14,6 +14,16 @@ class JournalEntryCreate(BaseModel):
     occurred_at: datetime | None = None
 
 
+class JournalSuggestionRequest(BaseModel):
+    text: str = Field(..., min_length=10, max_length=5000)
+
+
+class JournalSuggestionResponse(BaseModel):
+    domain_tag: str
+    intensity: int
+    summary: str
+
+
 class JournalEntryResponse(BaseModel):
     id: uuid.UUID
     domain_tag: str

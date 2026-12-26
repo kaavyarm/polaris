@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     recommendation_cache_ttl: int = 0  # seconds; 0 = disabled
     resend_api_key: str = ""
     email_from: str = "onboarding@resend.dev"
+    anthropic_api_key: str = ""  # empty = journal suggestions are turned off
+    journal_ai_model: str = "claude-opus-5-6"
+    rate_limit_ai: str = "20/hour"
     admin_emails: str = ""  # comma-separated; empty = nobody can read /admin routes
 
     @property

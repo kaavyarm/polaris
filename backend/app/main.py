@@ -43,6 +43,7 @@ app.include_router(assessments.router)
 app.include_router(recommendations.router)
 app.include_router(interactions.router)
 app.include_router(journal.router)
+app.include_router(journal.suggestions_router)
 app.include_router(progress.router)
 
 

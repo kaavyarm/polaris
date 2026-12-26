@@ -106,6 +106,7 @@ function JournalEntryList({ entries, onDelete }) {
                   </div>
                 </div>
 
+                {sf.summary && <p className="journalEntry__summary">{sf.summary}</p>}
                 {entry.free_text && (
                   <p className="journalEntry__text">{entry.free_text}</p>
                 )}

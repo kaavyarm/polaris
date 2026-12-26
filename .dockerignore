@@ -10,6 +10,7 @@ tests/node_modules
 **/.mypy_cache
 **/.ruff_cache
 backend/tests
+backend/evals
 **/*.egg-info
 **/.env
 backend/.env.*
