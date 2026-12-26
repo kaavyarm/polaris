@@ -1,10 +1,12 @@
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.database import get_db
 from app.dependencies import current_user_id
+from app.limiter import limiter
 from app.models.journal import DOMAIN_TAGS, ENTRY_TYPES, VALENCES
 from app.repositories.child_repository import ChildRepository
 from app.repositories.journal_repository import JournalRepository, PatternRepository
@@ -12,11 +14,33 @@ from app.schemas.journal import (
     JournalEntryCreate,
     JournalEntryResponse,
     JournalListResponse,
+    JournalSuggestionRequest,
+    JournalSuggestionResponse,
     PatternListResponse,
     PatternResponse,
 )
+from app.services import journal_ai_service
 
 router = APIRouter(prefix="/children", tags=["journal"])
+suggestions_router = APIRouter(prefix="/journal", tags=["journal"])
+
+
+@suggestions_router.post("/suggest", response_model=JournalSuggestionResponse)
+@limiter.limit(lambda: settings.rate_limit_ai if settings.rate_limit_enabled else "10000/minute")
+async def suggest_entry_details(
+    request: Request,
+    body: JournalSuggestionRequest,
+    user_id: uuid.UUID = Depends(current_user_id),
+):
+    """Suggest an area, intensity and summary. Saves nothing; the parent confirms first."""
+    if not journal_ai_service.is_enabled():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Suggestions are turned off")
+    try:
+        async with journal_ai_service.make_client() as client:
+            result = await journal_ai_service.suggest(client, body.text)
+    except journal_ai_service.SuggestionUnavailable:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "No suggestion available")
+    return JournalSuggestionResponse(**result.suggestion.model_dump())
 
 
 async def _assert_child_owned(child_id: uuid.UUID, user_id: uuid.UUID, db: AsyncSession) -> None:

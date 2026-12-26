@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { DOMAIN_COLORS } from "../data/domainColors";
+import { tokenStore } from "../services/api";
+import JournalSuggest from "./JournalSuggest";
+
+const AI_SUGGESTIONS = import.meta.env.VITE_AI_SUGGESTIONS === "true";
 
 const ENTRY_TYPES = [
   { value: "behavior",         label: "Challenging moment",  emoji: "⚡", valence: "negative" },
@@ -54,6 +58,7 @@ function JournalEntryForm({ onSubmit }) {
   const [whatHelped, setWhatHelped] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [summary, setSummary] = useState(null); // null until the parent uses a suggestion
 
   const isTherapy = entryType?.value === "therapy_session";
 
@@ -62,9 +67,17 @@ function JournalEntryForm({ onSubmit }) {
     setStep(2);
   }
 
+  function handleSuggestion(suggestion) {
+    setDomain(suggestion.domain_tag === "Other" ? "Other / Not sure" : suggestion.domain_tag);
+    setIntensity(suggestion.intensity);
+    setText(suggestion.text);
+    setSummary(suggestion.summary);
+    setStep(4);
+  }
+
   function handleDomainSelect(d) {
     setDomain(d);
-    setStep(3);
+    setStep((current) => Math.max(current, 3));
   }
 
   function handleIntensitySelect(n) {
@@ -92,6 +105,7 @@ function JournalEntryForm({ onSubmit }) {
     if (location) structured.context_location = location;
     if (isTherapy && therapyType) structured.therapy_type = therapyType;
     if (isTherapy && therapyHours) structured.therapy_hours = parseFloat(therapyHours);
+    if (summary?.trim()) structured.summary = summary.trim();
     if (whatHelped.trim()) structured.what_helped = whatHelped.trim();
 
     await onSubmit({
@@ -113,6 +127,7 @@ function JournalEntryForm({ onSubmit }) {
     setTherapyType("");
     setTherapyHours("");
     setWhatHelped("");
+    setSummary(null);
     setSubmitting(false);
   }
 
@@ -135,6 +150,17 @@ function JournalEntryForm({ onSubmit }) {
           ))}
         </div>
       </div>
+
+      {AI_SUGGESTIONS && tokenStore.isLoggedIn() && step === 2 && (
+        <JournalSuggest onSuggestion={handleSuggestion} />
+      )}
+
+      {summary !== null && (
+        <p className="journalSuggest__review" role="status">
+          These are AI suggestions and can be wrong. Check the area, intensity and summary before you
+          save.
+        </p>
+      )}
 
       {step >= 2 && (
         <div className="journalForm__step">
@@ -210,6 +236,21 @@ function JournalEntryForm({ onSubmit }) {
             />
             {error && <p className="journalForm__error">{error}</p>}
           </div>
+
+          {summary !== null && (
+            <div className="journalForm__step">
+              <label className="journalForm__stepLabel" htmlFor="jf-summary">
+                Short summary <span className="journalForm__optional">(optional)</span>
+              </label>
+              <input
+                id="jf-summary"
+                className="otherInput"
+                value={summary}
+                maxLength={200}
+                onChange={(e) => setSummary(e.target.value)}
+              />
+            </div>
+          )}
 
           <div className="journalForm__extras">
             <div className="journalForm__extraRow">

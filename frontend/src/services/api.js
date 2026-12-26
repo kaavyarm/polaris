@@ -179,6 +179,11 @@ export async function createJournalEntry(childId, entry) {
   });
 }
 
+/** Sends only the text, never the child's name or profile. Nothing is saved. */
+export async function suggestJournalDetails(text) {
+  return request("/journal/suggest", { method: "POST", body: JSON.stringify({ text }) });
+}
+
 export async function listJournalEntries(childId) {
   return request(`/children/${childId}/journal`);
 }

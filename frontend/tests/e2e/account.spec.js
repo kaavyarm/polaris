@@ -8,6 +8,9 @@ const CHILD = {
   domain_scores: [],
 };
 
+const suggestBodies = [];
+const saved = [];
+
 /** Signs in through the magic-link URL against a stubbed API. Returns the requests it received. */
 async function signIn(page, { children }) {
   const calls = [];
@@ -25,6 +28,14 @@ async function signIn(page, { children }) {
     if (path === "/children" && request.method() === "POST") return reply(CHILD, 201);
     if (path === "/children") return reply(children);
     if (path === `/children/${CHILD.id}`) return reply(CHILD);
+    if (path === "/journal/suggest") {
+      suggestBodies.push(request.postDataJSON());
+      return reply({ domain_tag: "Sensory Processing", intensity: 4, summary: "Ran from a loud hand dryer." });
+    }
+    if (path.endsWith("/journal") && request.method() === "POST") {
+      saved.push(request.postDataJSON());
+      return reply({ id: "e1", created_at: new Date(), occurred_at: new Date(), ...request.postDataJSON() }, 201);
+    }
     if (path.endsWith("/journal")) return reply({ entries: [] });
     if (path.endsWith("/resource-interactions")) return reply({ interactions: [] });
     return reply({ detail: "not stubbed" }, 404);
@@ -50,4 +61,36 @@ test("deleting an account asks first, then clears this browser", async ({ page }
   expect(calls).toContain("DELETE /auth/account");
   const tokens = await page.evaluate(() => localStorage.getItem("polaris_access_token"));
   expect(tokens).toBeNull();
+});
+
+test("journal suggestions are reviewed and edited before saving", async ({ page }) => {
+  await signIn(page, { children: [CHILD] });
+  await expect(page.getByRole("heading", { name: "Sam" })).toBeVisible();
+  // Jump to a finished assessment instead of answering every question again
+  await page.evaluate(() => {
+    localStorage.setItem("polaris_consent", JSON.stringify({ version: 1, analytics: false }));
+    localStorage.setItem("polaris_phase", JSON.stringify("adaptive"));
+    localStorage.setItem("polaris_currentIndex", "99");
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Journal/ }).click();
+  await page.getByRole("button", { name: /Challenging moment/ }).click();
+
+  const text = "The hand dryer was so loud she ran out.";
+  await page.getByLabel(/Describe it/).fill(text);
+  expect(suggestBodies).toEqual([]); // nothing is sent until the parent asks
+  await page.getByRole("button", { name: "Suggest" }).click();
+
+  await expect(page.getByText(/AI suggestions and can be wrong/)).toBeVisible();
+  expect(suggestBodies).toEqual([{ text }]);
+  expect(saved).toEqual([]);
+  await page.getByRole("button", { name: /^Intensity 2/ }).click();
+  await page.getByRole("button", { name: "Save entry" }).click();
+  await expect(page.getByText("Ran from a loud hand dryer.")).toBeVisible();
+  expect(saved[0]).toMatchObject({
+    domain_tag: "Sensory Processing",
+    intensity: 2,
+    free_text: text,
+    structured_fields: { summary: "Ran from a loud hand dryer." },
+  });
 });

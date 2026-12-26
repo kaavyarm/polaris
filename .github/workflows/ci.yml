@@ -50,10 +50,10 @@ jobs:
         run: pip install ruff==0.16.2
 
       - name: Check style
-        run: ruff check app/ tests/
+        run: ruff check app/ tests/ evals/
 
       - name: Check formatting
-        run: ruff format --check app/ tests/
+        run: ruff format --check app/ tests/ evals/
 
   # ── Backend integration + migration tests (real DB) ───────────────────────
   backend-integration:
@@ -159,6 +159,8 @@ jobs:
 
       - name: Build app
         run: npm run build
+        env:
+          VITE_AI_SUGGESTIONS: "true"
 
       - name: Run E2E tests
         run: npm run test:e2e
