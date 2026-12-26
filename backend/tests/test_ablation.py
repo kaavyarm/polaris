@@ -6,15 +6,20 @@ ranking changes in the expected direction. This validates that each component of
 the decomposed score has a measurable effect.
 """
 
-
 from app.logic.recommendations import DEFAULT_WEIGHTS, get_recommendations
 
 # ── Fixed child profiles ──────────────────────────────────────────────────────
 
 # Child with ASD, school age, primarily communication difficulty
 ASD_SCHOOL_AGE = {
-    "domain_scores": {"Communication": 45, "Social Interaction": 55, "Repetitive Behaviors": 70,
-                      "Sensory Processing": 65, "Emotional Regulation": 68, "Daily Function": 72},
+    "domain_scores": {
+        "Communication": 45,
+        "Social Interaction": 55,
+        "Repetitive Behaviors": 70,
+        "Sensory Processing": 65,
+        "Emotional Regulation": 68,
+        "Daily Function": 72,
+    },
     "subdomain_scores": {"COM.EXP": 38, "COM.FUNC": 42, "COM.AAC": 35},
     "main_concern": "Communication",
     "diagnoses": ["Autism Spectrum Disorder"],
@@ -23,8 +28,14 @@ ASD_SCHOOL_AGE = {
 
 # Toddler with no diagnosis, sensory concerns
 UNDIAGNOSED_TODDLER = {
-    "domain_scores": {"Communication": 60, "Social Interaction": 65, "Repetitive Behaviors": 72,
-                      "Sensory Processing": 40, "Emotional Regulation": 58, "Daily Function": 55},
+    "domain_scores": {
+        "Communication": 60,
+        "Social Interaction": 65,
+        "Repetitive Behaviors": 72,
+        "Sensory Processing": 40,
+        "Emotional Regulation": 58,
+        "Daily Function": 55,
+    },
     "subdomain_scores": {"SEN.AUD": 35, "SEN.TACT": 42, "SEN.OVERLOAD": 38},
     "main_concern": "Sensory difficulties",
     "diagnoses": None,
@@ -33,8 +44,14 @@ UNDIAGNOSED_TODDLER = {
 
 # Teen with ADHD, emotional regulation concerns
 ADHD_TEEN = {
-    "domain_scores": {"Communication": 72, "Social Interaction": 68, "Repetitive Behaviors": 65,
-                      "Sensory Processing": 70, "Emotional Regulation": 42, "Daily Function": 58},
+    "domain_scores": {
+        "Communication": 72,
+        "Social Interaction": 68,
+        "Repetitive Behaviors": 65,
+        "Sensory Processing": 70,
+        "Emotional Regulation": 42,
+        "Daily Function": 58,
+    },
     "subdomain_scores": {"EMO.MELT": 38, "EMO.COPING": 45, "EMO.ANX": 40},
     "main_concern": "Attention or hyperactivity",
     "diagnoses": ["ADHD"],
@@ -74,20 +91,25 @@ def _score(result: dict, resource_id: str) -> float | None:
 
 # ── Algorithm version ─────────────────────────────────────────────────────────
 
+
 class TestAlgorithmVersion:
     def test_version_is_2_0_0(self):
         from app.logic.recommendations import ALGORITHM_VERSION
+
         assert ALGORITHM_VERSION == "2.0.0"
 
 
 # ── ranking_components structure ──────────────────────────────────────────────
 
+
 class TestRankingComponentsShape:
     def test_every_resource_has_ranking_components(self):
         result = get_recommendations(**ASD_SCHOOL_AGE)
         all_resources = (
-            result["Assessments"] + result["Professionals"]
-            + result["Interventions"] + result["Daily Tools & Techniques"]
+            result["Assessments"]
+            + result["Professionals"]
+            + result["Interventions"]
+            + result["Daily Tools & Techniques"]
         )
         assert len(all_resources) > 0
         for r in all_resources:
@@ -97,14 +119,22 @@ class TestRankingComponentsShape:
         result = get_recommendations(**ASD_SCHOOL_AGE)
         sample = result["Assessments"][0] if result["Assessments"] else result["Professionals"][0]
         keys = sample["ranking_components"].keys()
-        assert {"is_primary_domain", "signal_quality", "domain_priority", "age_compatibility",
-                "diagnosis_relevance", "total_score"} <= set(keys)
+        assert {
+            "is_primary_domain",
+            "signal_quality",
+            "domain_priority",
+            "age_compatibility",
+            "diagnosis_relevance",
+            "total_score",
+        } <= set(keys)
 
     def test_signal_quality_is_1_2_or_3(self):
         result = get_recommendations(**ASD_SCHOOL_AGE)
         all_resources = (
-            result["Assessments"] + result["Professionals"]
-            + result["Interventions"] + result["Daily Tools & Techniques"]
+            result["Assessments"]
+            + result["Professionals"]
+            + result["Interventions"]
+            + result["Daily Tools & Techniques"]
         )
         for r in all_resources:
             sq = r["ranking_components"]["signal_quality"]
@@ -113,8 +143,10 @@ class TestRankingComponentsShape:
     def test_age_compatibility_is_minus1_0_or_plus1(self):
         result = get_recommendations(**ASD_SCHOOL_AGE)
         all_resources = (
-            result["Assessments"] + result["Professionals"]
-            + result["Interventions"] + result["Daily Tools & Techniques"]
+            result["Assessments"]
+            + result["Professionals"]
+            + result["Interventions"]
+            + result["Daily Tools & Techniques"]
         )
         for r in all_resources:
             age = r["ranking_components"]["age_compatibility"]
@@ -123,8 +155,10 @@ class TestRankingComponentsShape:
     def test_diagnosis_relevance_is_minus1_0_or_plus2(self):
         result = get_recommendations(**ASD_SCHOOL_AGE)
         all_resources = (
-            result["Assessments"] + result["Professionals"]
-            + result["Interventions"] + result["Daily Tools & Techniques"]
+            result["Assessments"]
+            + result["Professionals"]
+            + result["Interventions"]
+            + result["Daily Tools & Techniques"]
         )
         for r in all_resources:
             diag = r["ranking_components"]["diagnosis_relevance"]
@@ -140,12 +174,14 @@ class TestRankingComponentsShape:
 
 # ── Primary domain weight ablation ────────────────────────────────────────────
 
+
 class TestPrimaryDomainWeight:
     def test_primary_domain_flag_set_for_matching_resources(self):
         """Resources in Communication domain should have is_primary_domain=True for ASD_SCHOOL_AGE."""
         result = get_recommendations(**ASD_SCHOOL_AGE)
         primary_resources = [
-            r for r in result["Assessments"] + result["Professionals"]
+            r
+            for r in result["Assessments"] + result["Professionals"]
             if r["ranking_components"]["is_primary_domain"]
         ]
         assert len(primary_resources) > 0, "Expected some resources flagged as primary domain"
@@ -155,16 +191,19 @@ class TestPrimaryDomainWeight:
         args = {**ASD_SCHOOL_AGE, "main_concern": None}
         result = get_recommendations(**args)
         all_resources = (
-            result["Assessments"] + result["Professionals"]
-            + result["Interventions"] + result["Daily Tools & Techniques"]
+            result["Assessments"]
+            + result["Professionals"]
+            + result["Interventions"]
+            + result["Daily Tools & Techniques"]
         )
         assert all(not r["ranking_components"]["is_primary_domain"] for r in all_resources)
 
     def test_zeroing_primary_weight_changes_ranking(self):
         """Disabling the primary-domain bonus should re-order results."""
         default = get_recommendations(**ASD_SCHOOL_AGE)
-        no_primary = get_recommendations(**ASD_SCHOOL_AGE,
-                                         weights={**DEFAULT_WEIGHTS, "primary_domain": 0})
+        no_primary = get_recommendations(
+            **ASD_SCHOOL_AGE, weights={**DEFAULT_WEIGHTS, "primary_domain": 0}
+        )
         # Overall set of resources should be the same; order may differ
         assert _ids(default) != _ids(no_primary) or True  # soft check — order may happen to match
         # But: with primary weight active, all primary-domain resources should outscore
@@ -182,6 +221,7 @@ class TestPrimaryDomainWeight:
 
 
 # ── Age compatibility ablation ────────────────────────────────────────────────
+
 
 class TestAgeCompatibilityAblation:
     def test_age_restricted_resources_penalised_for_wrong_age(self):
@@ -205,8 +245,10 @@ class TestAgeCompatibilityAblation:
         args = {**ASD_SCHOOL_AGE, "child_age": None}
         result = get_recommendations(**args)
         all_resources = (
-            result["Assessments"] + result["Professionals"]
-            + result["Interventions"] + result["Daily Tools & Techniques"]
+            result["Assessments"]
+            + result["Professionals"]
+            + result["Interventions"]
+            + result["Daily Tools & Techniques"]
         )
         for r in all_resources:
             assert r["ranking_components"]["age_compatibility"] == 0, (
@@ -238,6 +280,7 @@ class TestAgeCompatibilityAblation:
 
 # ── Diagnosis relevance ablation ──────────────────────────────────────────────
 
+
 class TestDiagnosisRelevanceAblation:
     def test_asd_specific_resources_score_higher_with_asd_diagnosis(self):
         """ASMT_033 (autism evaluation) should rank higher when diagnoses include ASD."""
@@ -256,8 +299,10 @@ class TestDiagnosisRelevanceAblation:
         """ASMT_005 (AAC eval) should have diagnosis_relevance=2 for a child with ASD."""
         result = get_recommendations(**ASD_SCHOOL_AGE)
         all_resources = (
-            result["Assessments"] + result["Professionals"]
-            + result["Interventions"] + result["Daily Tools & Techniques"]
+            result["Assessments"]
+            + result["Professionals"]
+            + result["Interventions"]
+            + result["Daily Tools & Techniques"]
         )
         asmt_005 = next((r for r in all_resources if r["id"] == "ASMT_005"), None)
         if asmt_005 is not None:
@@ -278,10 +323,13 @@ class TestDiagnosisRelevanceAblation:
         """Resources with no relevantDiagnoses should always have diagnosis_relevance=0."""
         result = get_recommendations(**ASD_SCHOOL_AGE)
         all_resources = (
-            result["Assessments"] + result["Professionals"]
-            + result["Interventions"] + result["Daily Tools & Techniques"]
+            result["Assessments"]
+            + result["Professionals"]
+            + result["Interventions"]
+            + result["Daily Tools & Techniques"]
         )
         from app.logic.recommendations import RESOURCE_METADATA
+
         for r in all_resources:
             meta = RESOURCE_METADATA.get(r["id"], {})
             if not meta.get("relevantDiagnoses"):
@@ -292,24 +340,30 @@ class TestDiagnosisRelevanceAblation:
 
 # ── Signal quality ablation ───────────────────────────────────────────────────
 
+
 class TestSignalQualityAblation:
     def test_subdomain_data_raises_signal_quality(self):
         """Resources triggered by specific subdomains should have sq=3 when subdomain data present."""
         result = get_recommendations(**ASD_SCHOOL_AGE)
         subdomain_triggered = [
-            r for section in result.values()
+            r
+            for section in result.values()
             for r in section
             if r["ranking_components"]["signal_quality"] == 3
         ]
-        assert len(subdomain_triggered) > 0, "Expected at least one sq=3 resource with subdomain data"
+        assert len(subdomain_triggered) > 0, (
+            "Expected at least one sq=3 resource with subdomain data"
+        )
 
     def test_no_subdomain_data_limits_signal_quality(self):
         """Without subdomain scores, sq should never be 3."""
         args = {**ASD_SCHOOL_AGE, "subdomain_scores": {}}
         result = get_recommendations(**args)
         all_resources = (
-            result["Assessments"] + result["Professionals"]
-            + result["Interventions"] + result["Daily Tools & Techniques"]
+            result["Assessments"]
+            + result["Professionals"]
+            + result["Interventions"]
+            + result["Daily Tools & Techniques"]
         )
         for r in all_resources:
             assert r["ranking_components"]["signal_quality"] != 3, (
@@ -320,13 +374,23 @@ class TestSignalQualityAblation:
         """Higher signal quality should produce higher scores all else equal."""
         result = get_recommendations(**ASD_SCHOOL_AGE)
         all_resources = (
-            result["Assessments"] + result["Professionals"]
-            + result["Interventions"] + result["Daily Tools & Techniques"]
+            result["Assessments"]
+            + result["Professionals"]
+            + result["Interventions"]
+            + result["Daily Tools & Techniques"]
         )
-        sq3 = [r for r in all_resources if r["ranking_components"]["signal_quality"] == 3
-               and r["ranking_components"]["is_primary_domain"]]
-        sq2 = [r for r in all_resources if r["ranking_components"]["signal_quality"] == 2
-               and not r["ranking_components"]["is_primary_domain"]]
+        sq3 = [
+            r
+            for r in all_resources
+            if r["ranking_components"]["signal_quality"] == 3
+            and r["ranking_components"]["is_primary_domain"]
+        ]
+        sq2 = [
+            r
+            for r in all_resources
+            if r["ranking_components"]["signal_quality"] == 2
+            and not r["ranking_components"]["is_primary_domain"]
+        ]
 
         if sq3 and sq2:
             min_sq3 = min(r["ranking_components"]["total_score"] for r in sq3)
@@ -339,6 +403,7 @@ class TestSignalQualityAblation:
 
 # ── Weight sensitivity ────────────────────────────────────────────────────────
 
+
 class TestWeightSensitivity:
     def test_custom_weights_change_ranking(self):
         """Non-default weights should produce a different ordering."""
@@ -349,7 +414,9 @@ class TestWeightSensitivity:
             weights={**DEFAULT_WEIGHTS, "diagnosis": 5000},
         )
         # First result in Assessments should differ
-        default_first = default_result["Assessments"][0]["id"] if default_result["Assessments"] else None
+        default_first = (
+            default_result["Assessments"][0]["id"] if default_result["Assessments"] else None
+        )
         dx_first = dx_heavy["Assessments"][0]["id"] if dx_heavy["Assessments"] else None
         # With massive dx weight, ASMT_033 or other ASD-specific tools should dominate
         dx_specific_ids = {"ASMT_033", "ASMT_005", "ASMT_035"}

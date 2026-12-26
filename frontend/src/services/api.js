@@ -80,7 +80,6 @@ export async function requestMagicLink(email) {
 export async function verifyMagicLink(token) {
   const data = await request(`/auth/verify?token=${encodeURIComponent(token)}`, {
     method: "POST",
-    body: JSON.stringify({ email: "" }),
   });
   tokenStore.set(data.access_token, data.refresh_token);
   return data;

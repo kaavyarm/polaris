@@ -26,12 +26,19 @@ class JournalEntry(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     child_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("children.id", ondelete="CASCADE"), nullable=False, index=True
+        UUID(as_uuid=True),
+        ForeignKey("children.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     domain_tag: Mapped[str] = mapped_column(String(50), nullable=False)
     intensity: Mapped[int] = mapped_column(SmallInteger, nullable=False)  # 1–5
-    valence: Mapped[str | None] = mapped_column(String(20), nullable=True)   # positive | negative | neutral
-    entry_type: Mapped[str | None] = mapped_column(String(30), nullable=True) # observation | therapy_session | milestone | behavior
+    valence: Mapped[str | None] = mapped_column(
+        String(20), nullable=True
+    )  # positive | negative | neutral
+    entry_type: Mapped[str | None] = mapped_column(
+        String(30), nullable=True
+    )  # observation | therapy_session | milestone | behavior
     free_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     structured_fields: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     occurred_at: Mapped[datetime] = mapped_column(
@@ -49,7 +56,10 @@ class DetectedPattern(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     child_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("children.id", ondelete="CASCADE"), nullable=False, index=True
+        UUID(as_uuid=True),
+        ForeignKey("children.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     domain_tag: Mapped[str] = mapped_column(String(50), nullable=False)
     entry_count: Mapped[int] = mapped_column(Integer, nullable=False)

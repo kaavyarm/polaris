@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-import asyncio
 import logging
 import uuid
 
+from app.tasks.runner import run_async
 from app.worker import celery_app
 
 logger = logging.getLogger(__name__)
@@ -37,7 +37,9 @@ async def _run_assessment(
 
     except Exception as exc:
         next_retry = task_self.request.retries + 1
-        final_status = TaskStatus.failure if next_retry > task_self.max_retries else TaskStatus.retry
+        final_status = (
+            TaskStatus.failure if next_retry > task_self.max_retries else TaskStatus.retry
+        )
 
         async with AsyncSessionLocal() as db:
             await BackgroundTaskRepository(db).update_status(
@@ -45,7 +47,7 @@ async def _run_assessment(
             )
             await db.commit()
 
-        raise task_self.retry(exc=exc, countdown=2 ** task_self.request.retries * 60)
+        raise task_self.retry(exc=exc, countdown=2**task_self.request.retries * 60)
 
 
 @celery_app.task(
@@ -62,5 +64,5 @@ def score_and_recommend(
 ) -> dict:
     assessment_id = uuid.UUID(assessment_id_str)
     task_record_id = uuid.UUID(task_record_id_str)
-    asyncio.run(_run_assessment(self, assessment_id, task_record_id, main_concern))
+    run_async(_run_assessment(self, assessment_id, task_record_id, main_concern))
     return {"status": "success", "assessment_id": assessment_id_str}

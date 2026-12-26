@@ -1,6 +1,5 @@
 """Tests for journal pattern detection and recommendation journal boosts."""
 
-
 import pytest
 
 from app.logic.recommendations import (
@@ -29,8 +28,12 @@ ALL_LOW = {
 # ── Domain tag constants ──────────────────────────────────────────────────────
 
 SCORING_DOMAINS = {
-    "Communication", "Social Interaction", "Repetitive Behaviors",
-    "Sensory Processing", "Emotional Regulation", "Daily Function",
+    "Communication",
+    "Social Interaction",
+    "Repetitive Behaviors",
+    "Sensory Processing",
+    "Emotional Regulation",
+    "Daily Function",
 }
 
 
@@ -45,6 +48,7 @@ class TestDomainTags:
 
 # ── Pattern detection thresholds ──────────────────────────────────────────────
 
+
 class TestPatternThresholds:
     def test_window_is_14_days(self):
         assert PATTERN_WINDOW_DAYS == 14
@@ -57,6 +61,7 @@ class TestPatternThresholds:
 
 
 # ── compute_journal_boosts ────────────────────────────────────────────────────
+
 
 class TestComputeJournalBoosts:
     def test_empty_patterns_returns_empty(self):
@@ -95,11 +100,13 @@ class TestComputeJournalBoosts:
         for rid, boost in double_boosts.items():
             resource = resource_map[rid]
             has_com = "Communication" in {
-                k for k in resource["domainUnlocks"]
+                k
+                for k in resource["domainUnlocks"]
                 if k not in {"_anyDomain", "_any2Domains", "_any3Domains"}
             }
             has_sen = "Sensory Processing" in {
-                k for k in resource["domainUnlocks"]
+                k
+                for k in resource["domainUnlocks"]
                 if k not in {"_anyDomain", "_any2Domains", "_any3Domains"}
             }
             if has_com and has_sen:
@@ -118,14 +125,17 @@ class TestComputeJournalBoosts:
 
 # ── Journal boosts applied in get_recommendations ────────────────────────────
 
+
 class TestJournalBoostsInRanking:
     def test_journal_boosts_raise_scores(self):
         base = get_recommendations(ALL_LOW, {}, "Communication")
         boosted = get_recommendations(
-            ALL_LOW, {}, "Communication",
-            journal_boosts={"ASMT_001": JOURNAL_BOOST * 100} if any(
-                r["id"] == "ASMT_001" for r in base["Assessments"]
-            ) else compute_journal_boosts({"Communication"}),
+            ALL_LOW,
+            {},
+            "Communication",
+            journal_boosts={"ASMT_001": JOURNAL_BOOST * 100}
+            if any(r["id"] == "ASMT_001" for r in base["Assessments"])
+            else compute_journal_boosts({"Communication"}),
         )
         # At least one score should differ
         base_ids = [r["id"] for r in base["Assessments"]]
@@ -151,8 +161,7 @@ class TestJournalBoostsInRanking:
 
     def test_journal_and_feedback_boosts_stack(self):
         target_id = next(
-            r["id"] for r in RESOURCE_LIBRARY
-            if "Communication" in r.get("domainUnlocks", {})
+            r["id"] for r in RESOURCE_LIBRARY if "Communication" in r.get("domainUnlocks", {})
         )
         journal_b = {target_id: JOURNAL_BOOST}
         feedback_b = {target_id: 100}
@@ -174,10 +183,9 @@ class TestJournalBoostsInRanking:
     def test_empty_journal_boosts_changes_nothing(self):
         base = get_recommendations(ALL_LOW, {}, "Communication")
         no_boost = get_recommendations(ALL_LOW, {}, "Communication", journal_boosts={})
-        assert (
-            [r["id"] for s in base.values() for r in s]
-            == [r["id"] for s in no_boost.values() for r in s]
-        )
+        assert [r["id"] for s in base.values() for r in s] == [
+            r["id"] for s in no_boost.values() for r in s
+        ]
 
     def test_dismissed_overrides_journal_boost(self):
         base = get_recommendations(ALL_LOW, {}, None)
@@ -187,7 +195,9 @@ class TestJournalBoostsInRanking:
 
         target = next(iter(all_ids))
         result = get_recommendations(
-            ALL_LOW, {}, None,
+            ALL_LOW,
+            {},
+            None,
             dismissed_ids={target},
             journal_boosts={target: JOURNAL_BOOST * 100},
         )

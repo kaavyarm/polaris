@@ -21,16 +21,22 @@ class Settings(BaseSettings):
     recommendation_cache_ttl: int = 0  # seconds; 0 = disabled
     resend_api_key: str = ""
     email_from: str = "onboarding@resend.dev"
+    admin_emails: str = ""  # comma-separated; empty = nobody can read /admin routes
+
+    @property
+    def admin_email_set(self) -> set[str]:
+        return {e.strip().lower() for e in self.admin_emails.split(",") if e.strip()}
 
     @field_validator("jwt_secret")
     @classmethod
     def jwt_secret_must_not_be_default(cls, v: str) -> str:
         if v == _WEAK_JWT_SECRET:
             import logging
+
             logging.getLogger(__name__).critical(
                 "JWT_SECRET is still the default weak value. "
                 "Set a strong random secret via the JWT_SECRET environment variable. "
-                "Generate one with: python -c \"import secrets; print(secrets.token_hex(32))\""
+                'Generate one with: python -c "import secrets; print(secrets.token_hex(32))"'
             )
         return v
 

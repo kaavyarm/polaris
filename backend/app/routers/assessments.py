@@ -7,6 +7,7 @@ from app.config import settings
 from app.database import get_db
 from app.dependencies import current_user_id
 from app.limiter import limiter
+from app.models.assessment import Assessment
 from app.repositories.assessment_repository import AssessmentRepository
 from app.repositories.background_task_repository import BackgroundTaskRepository
 from app.repositories.child_repository import ChildRepository
@@ -33,8 +34,21 @@ def _assessment_out(a) -> AssessmentOut:
         started_at=a.started_at,
         completed_at=a.completed_at,
         domain_scores=[DomainScoreOut(domain=ds.domain, score=ds.score) for ds in a.domain_scores],
-        subdomain_scores=[SubdomainScoreOut(subdomain_code=ss.subdomain_code, score=ss.score) for ss in a.subdomain_scores],
+        subdomain_scores=[
+            SubdomainScoreOut(subdomain_code=ss.subdomain_code, score=ss.score)
+            for ss in a.subdomain_scores
+        ],
     )
+
+
+async def _get_owned_assessment(
+    assessment_id: uuid.UUID, user_id: uuid.UUID, db: AsyncSession
+) -> Assessment:
+    """404 (not 403) when the assessment belongs to someone else, so IDs can't be probed."""
+    assessment = await AssessmentRepository(db).get_by_id(assessment_id)
+    if not assessment or not await ChildRepository(db).get_by_id(assessment.child_id, user_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assessment not found")
+    return assessment
 
 
 @router.post("", response_model=AssessmentOut, status_code=status.HTTP_201_CREATED)
@@ -76,6 +90,7 @@ async def submit_responses(
     user_id: uuid.UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
+    await _get_owned_assessment(assessment_id, user_id, db)
     service = AssessmentService(db)
     try:
         assessment = await service.submit_responses(
@@ -92,7 +107,9 @@ async def submit_responses(
     status_code=status.HTTP_202_ACCEPTED,
     response_model=TaskAcceptedOut,
 )
-@limiter.limit(lambda: settings.rate_limit_complete if settings.rate_limit_enabled else "10000/minute")
+@limiter.limit(
+    lambda: settings.rate_limit_complete if settings.rate_limit_enabled else "10000/minute"
+)
 async def complete_assessment(
     request: Request,
     assessment_id: uuid.UUID,
@@ -100,11 +117,11 @@ async def complete_assessment(
     user_id: uuid.UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
-    assessment = await AssessmentRepository(db).get_by_id(assessment_id)
-    if not assessment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assessment not found")
+    assessment = await _get_owned_assessment(assessment_id, user_id, db)
     if assessment.completed_at is not None:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Assessment already completed")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Assessment already completed"
+        )
 
     task_id = uuid.uuid4()
     bg_repo = BackgroundTaskRepository(db)
@@ -118,6 +135,7 @@ async def complete_assessment(
     await db.commit()
 
     from app.tasks.assessment_tasks import score_and_recommend
+
     score_and_recommend.apply_async(
         args=[str(assessment_id), str(task_record.id), main_concern],
         task_id=str(task_record.id),
@@ -135,7 +153,9 @@ async def get_task_status(
     bg_repo = BackgroundTaskRepository(db)
     task = await bg_repo.get_latest_for_assessment(assessment_id)
     if not task:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No task found for this assessment")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="No task found for this assessment"
+        )
 
     child = await ChildRepository(db).get_by_id(task.child_id, user_id)
     if not child:
@@ -159,6 +179,7 @@ async def complete_domain_assessment(
     user_id: uuid.UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
+    await _get_owned_assessment(assessment_id, user_id, db)
     service = AssessmentService(db)
     try:
         assessment = await service.complete_domain(

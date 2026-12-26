@@ -65,9 +65,7 @@ class RecommendationService:
         await self.db.commit()
         return snapshot
 
-    async def get_for_assessment(
-        self, assessment_id: uuid.UUID
-    ) -> RecommendationSnapshot | None:
+    async def get_for_assessment(self, assessment_id: uuid.UUID) -> RecommendationSnapshot | None:
         return await self.repo.get_latest_for_assessment(assessment_id)
 
     async def get_for_child(self, child_id: uuid.UUID) -> RecommendationSnapshot | None:

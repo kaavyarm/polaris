@@ -1,6 +1,5 @@
 """Unit tests for the Python recommendation engine port."""
 
-
 from app.logic.recommendations import RESOURCE_LIBRARY, get_recommendations
 
 ALL_LOW = {
@@ -16,7 +15,12 @@ ALL_LOW = {
 class TestGetRecommendationsShape:
     def test_returns_four_sections(self):
         result = get_recommendations({}, {}, None)
-        assert set(result.keys()) == {"Assessments", "Professionals", "Interventions", "Daily Tools & Techniques"}
+        assert set(result.keys()) == {
+            "Assessments",
+            "Professionals",
+            "Interventions",
+            "Daily Tools & Techniques",
+        }
 
     def test_all_sections_are_lists(self):
         result = get_recommendations(ALL_LOW, {}, "Communication")
@@ -27,7 +31,9 @@ class TestGetRecommendationsShape:
         assert all(len(v) == 0 for v in result.values())
 
     def test_optional_child_age_and_diagnoses(self):
-        result = get_recommendations(ALL_LOW, {}, "Communication", child_age="4–6", diagnoses=["Autism Spectrum Disorder"])
+        result = get_recommendations(
+            ALL_LOW, {}, "Communication", child_age="4–6", diagnoses=["Autism Spectrum Disorder"]
+        )
         assert all(isinstance(v, list) for v in result.values())
 
     def test_resources_have_ranking_components(self):
@@ -39,7 +45,12 @@ class TestGetRecommendationsShape:
 class TestDomainFiltering:
     def test_low_communication_returns_communication_resources(self):
         result = get_recommendations({"Communication": 50}, {}, "Communication")
-        all_resources = result["Assessments"] + result["Professionals"] + result["Interventions"] + result["Daily Tools & Techniques"]
+        all_resources = (
+            result["Assessments"]
+            + result["Professionals"]
+            + result["Interventions"]
+            + result["Daily Tools & Techniques"]
+        )
         assert len(all_resources) > 0
 
     def test_high_scores_return_fewer_resources(self):

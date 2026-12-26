@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
 
+from app.tasks.runner import run_async
 from app.worker import celery_app
 
 logger = logging.getLogger(__name__)
@@ -83,14 +83,14 @@ async def _monthly_progress_summaries() -> dict:
 
 @celery_app.task(name="app.tasks.scheduled_tasks.run_daily_pattern_detection")
 def run_daily_pattern_detection() -> dict:
-    return asyncio.run(_daily_pattern_detection())
+    return run_async(_daily_pattern_detection())
 
 
 @celery_app.task(name="app.tasks.scheduled_tasks.send_weekly_nudges")
 def send_weekly_nudges() -> dict:
-    return asyncio.run(_weekly_nudges())
+    return run_async(_weekly_nudges())
 
 
 @celery_app.task(name="app.tasks.scheduled_tasks.send_monthly_progress_summaries")
 def send_monthly_progress_summaries() -> dict:
-    return asyncio.run(_monthly_progress_summaries())
+    return run_async(_monthly_progress_summaries())

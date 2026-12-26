@@ -17,7 +17,9 @@ async def _build_response(child, repo: ChildRepository) -> ChildResponse:
     latest_at = None
     if latest:
         latest_at = latest.completed_at
-        domain_scores = [DomainScoreSummary(domain=ds.domain, score=ds.score) for ds in latest.domain_scores]
+        domain_scores = [
+            DomainScoreSummary(domain=ds.domain, score=ds.score) for ds in latest.domain_scores
+        ]
     return ChildResponse(
         id=child.id,
         name=child.name,

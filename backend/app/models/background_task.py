@@ -21,9 +21,7 @@ class TaskStatus(str, enum.Enum):
 class BackgroundTask(Base, TimestampMixin):
     __tablename__ = "background_tasks"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     task_name: Mapped[str] = mapped_column(String(100), nullable=False)
     status: Mapped[TaskStatus] = mapped_column(
         Enum(TaskStatus, name="task_status"), nullable=False, default=TaskStatus.pending

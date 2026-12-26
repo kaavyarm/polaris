@@ -19,11 +19,16 @@ class InteractionState(str, enum.Enum):
 
 class ResourceInteraction(Base):
     __tablename__ = "resource_interactions"
-    __table_args__ = (UniqueConstraint("child_id", "resource_id", name="uq_interaction_child_resource"),)
+    __table_args__ = (
+        UniqueConstraint("child_id", "resource_id", name="uq_interaction_child_resource"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     child_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("children.id", ondelete="CASCADE"), nullable=False, index=True
+        UUID(as_uuid=True),
+        ForeignKey("children.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     resource_id: Mapped[str] = mapped_column(String(20), nullable=False)
     snapshot_id: Mapped[uuid.UUID | None] = mapped_column(

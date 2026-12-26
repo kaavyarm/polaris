@@ -19,14 +19,21 @@ ALL_LOW = {
 }
 
 COM_PROFILE = {
-    "domain_scores": {"Communication": 45, "Social Interaction": 60, "Repetitive Behaviors": 75,
-                      "Sensory Processing": 70, "Emotional Regulation": 70, "Daily Function": 70},
+    "domain_scores": {
+        "Communication": 45,
+        "Social Interaction": 60,
+        "Repetitive Behaviors": 75,
+        "Sensory Processing": 70,
+        "Emotional Regulation": 70,
+        "Daily Function": 70,
+    },
     "subdomain_scores": {},
     "main_concern": "Communication",
 }
 
 
 # ── compute_feedback_boosts ───────────────────────────────────────────────────
+
 
 class TestComputeFeedbackBoosts:
     def test_empty_helpful_ids_returns_empty(self):
@@ -39,33 +46,43 @@ class TestComputeFeedbackBoosts:
     def test_similar_resources_receive_boost(self):
         # Find a resource that has specific (non-aggregate) domain unlock keys
         candidates = [
-            r for r in RESOURCE_LIBRARY
-            if any(k not in {"_anyDomain", "_any2Domains", "_any3Domains"}
-                   for k in r["domainUnlocks"])
+            r
+            for r in RESOURCE_LIBRARY
+            if any(
+                k not in {"_anyDomain", "_any2Domains", "_any3Domains"} for k in r["domainUnlocks"]
+            )
         ]
         assert candidates, "Need at least one resource with specific domain keys"
 
         helpful = candidates[0]
         boosts = compute_feedback_boosts({helpful["id"]})
 
-        helpful_keys = {k for k in helpful["domainUnlocks"]
-                        if k not in {"_anyDomain", "_any2Domains", "_any3Domains"}}
+        helpful_keys = {
+            k
+            for k in helpful["domainUnlocks"]
+            if k not in {"_anyDomain", "_any2Domains", "_any3Domains"}
+        }
         if not helpful_keys:
             pytest.skip("Selected resource has only aggregate domain keys")
 
         for resource in RESOURCE_LIBRARY:
             if resource["id"] == helpful["id"]:
                 continue
-            resource_keys = {k for k in resource["domainUnlocks"]
-                             if k not in {"_anyDomain", "_any2Domains", "_any3Domains"}}
+            resource_keys = {
+                k
+                for k in resource["domainUnlocks"]
+                if k not in {"_anyDomain", "_any2Domains", "_any3Domains"}
+            }
             if helpful_keys & resource_keys:
                 assert boosts.get(resource["id"], 0) == HELPFUL_BOOST
 
     def test_helpful_resource_itself_not_boosted(self):
         candidates = [
-            r for r in RESOURCE_LIBRARY
-            if any(k not in {"_anyDomain", "_any2Domains", "_any3Domains"}
-                   for k in r["domainUnlocks"])
+            r
+            for r in RESOURCE_LIBRARY
+            if any(
+                k not in {"_anyDomain", "_any2Domains", "_any3Domains"} for k in r["domainUnlocks"]
+            )
         ]
         helpful_id = candidates[0]["id"]
         boosts = compute_feedback_boosts({helpful_id})
@@ -73,9 +90,10 @@ class TestComputeFeedbackBoosts:
 
     def test_multiple_helpful_resources_stack_boosts(self):
         candidates = [
-            r for r in RESOURCE_LIBRARY
+            r
+            for r in RESOURCE_LIBRARY
             if any(k == "Communication" for k in r["domainUnlocks"])
-               and r["id"] not in {"_anyDomain"}
+            and r["id"] not in {"_anyDomain"}
         ]
         if len(candidates) < 2:
             pytest.skip("Need at least 2 Communication resources for stacking test")
@@ -91,6 +109,7 @@ class TestComputeFeedbackBoosts:
 
 
 # ── Dismissed exclusion ───────────────────────────────────────────────────────
+
 
 class TestDismissedExclusion:
     def test_dismissed_resource_excluded_from_results(self):
@@ -123,21 +142,20 @@ class TestDismissedExclusion:
     def test_empty_dismissed_set_changes_nothing(self):
         base_result = get_recommendations(**COM_PROFILE)
         empty_dismissed = get_recommendations(**COM_PROFILE, dismissed_ids=set())
-        assert (
-            {r["id"] for s in base_result.values() for r in s}
-            == {r["id"] for s in empty_dismissed.values() for r in s}
-        )
+        assert {r["id"] for s in base_result.values() for r in s} == {
+            r["id"] for s in empty_dismissed.values() for r in s
+        }
 
     def test_nonexistent_dismissed_id_is_harmless(self):
         base_result = get_recommendations(**COM_PROFILE)
         result_with_phantom = get_recommendations(**COM_PROFILE, dismissed_ids={"NOT_REAL_123"})
-        assert (
-            {r["id"] for s in base_result.values() for r in s}
-            == {r["id"] for s in result_with_phantom.values() for r in s}
-        )
+        assert {r["id"] for s in base_result.values() for r in s} == {
+            r["id"] for s in result_with_phantom.values() for r in s
+        }
 
 
 # ── Feedback boosts applied to ranking ───────────────────────────────────────
+
 
 class TestFeedbackBoostsInRanking:
     def test_feedback_boost_raises_score(self):
@@ -147,8 +165,9 @@ class TestFeedbackBoostsInRanking:
             pytest.skip("No resources to boost")
 
         target = all_base[-1]  # last (lowest-scoring) resource
-        boosted_result = get_recommendations(**COM_PROFILE,
-                                             feedback_boosts={target["id"]: HELPFUL_BOOST * 100})
+        boosted_result = get_recommendations(
+            **COM_PROFILE, feedback_boosts={target["id"]: HELPFUL_BOOST * 100}
+        )
         # With massive boost, target should now be first in its section
         section_name = {
             "Assessment": "Assessments",
@@ -166,10 +185,9 @@ class TestFeedbackBoostsInRanking:
     def test_empty_feedback_boosts_changes_nothing(self):
         base_result = get_recommendations(**COM_PROFILE)
         boosted_result = get_recommendations(**COM_PROFILE, feedback_boosts={})
-        assert (
-            [r["id"] for s in base_result.values() for r in s]
-            == [r["id"] for s in boosted_result.values() for r in s]
-        )
+        assert [r["id"] for s in base_result.values() for r in s] == [
+            r["id"] for s in boosted_result.values() for r in s
+        ]
 
     def test_boost_applied_on_top_of_base_score(self):
         """Verify the boost amount is exactly HELPFUL_BOOST added to total_score."""
@@ -181,7 +199,9 @@ class TestFeedbackBoostsInRanking:
         target_id = all_base[0]["id"]
         base_score = all_base[0]["ranking_components"]["total_score"]
 
-        boosted_result = get_recommendations(**COM_PROFILE, feedback_boosts={target_id: HELPFUL_BOOST})
+        boosted_result = get_recommendations(
+            **COM_PROFILE, feedback_boosts={target_id: HELPFUL_BOOST}
+        )
         boosted_resource = next(
             (r for s in boosted_result.values() for r in s if r["id"] == target_id), None
         )
@@ -202,6 +222,4 @@ class TestFeedbackBoostsInRanking:
             feedback_boosts={target_id: HELPFUL_BOOST * 100},
         )
         all_result_ids = {r["id"] for s in result.values() for r in s}
-        assert target_id not in all_result_ids, (
-            "Dismissed should override even a massive boost"
-        )
+        assert target_id not in all_result_ids, "Dismissed should override even a massive boost"

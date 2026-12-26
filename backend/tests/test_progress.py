@@ -15,6 +15,7 @@ from app.services.dashboard_service import (
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+
 def make_snapshot(domain_scores, subdomain_scores=None, days_ago=0):
     s = MagicMock()
     s.domain_scores = domain_scores
@@ -54,13 +55,14 @@ DOMAIN_SCORES_A = {
 }
 
 DOMAIN_SCORES_B = {
-    "Communication": 72,    # +12 → improving
+    "Communication": 72,  # +12 → improving
     "Social Interaction": 35,  # -5 → stable (below threshold)
     "Sensory Processing": 50,  # -20 → declining
 }
 
 
 # ── _compute_domain_trends ────────────────────────────────────────────────────
+
 
 def test_trends_empty_snapshots():
     assert _compute_domain_trends([]) == {}
@@ -122,6 +124,7 @@ def test_trends_previous_values_correct():
 
 # ── _compute_outcome_rates ────────────────────────────────────────────────────
 
+
 def test_outcome_rates_empty_interactions():
     assert _compute_outcome_rates([]) == {}
 
@@ -137,6 +140,7 @@ def test_outcome_rates_helpful_increments():
     # Use a known resource from the library that has specific domain unlocks
     # ASMT-002 unlocks Communication (COM) domain
     from app.logic.recommendations import RESOURCE_LIBRARY
+
     resource = next((r for r in RESOURCE_LIBRARY if r["domainUnlocks"]), None)
     assert resource is not None, "Need at least one resource with domain unlocks"
     rid = resource["id"]
@@ -149,6 +153,7 @@ def test_outcome_rates_helpful_increments():
 
 def test_outcome_rates_tried_increments():
     from app.logic.recommendations import RESOURCE_LIBRARY
+
     resource = next((r for r in RESOURCE_LIBRARY if r["domainUnlocks"]), None)
     rid = resource["id"]
     i = make_interaction(rid, InteractionState.tried)
@@ -158,6 +163,7 @@ def test_outcome_rates_tried_increments():
 
 def test_outcome_rates_computes_rate():
     from app.logic.recommendations import RESOURCE_LIBRARY
+
     resource = next((r for r in RESOURCE_LIBRARY if r["domainUnlocks"]), None)
     rid = resource["id"]
     i1 = make_interaction(rid, InteractionState.helpful)
@@ -175,6 +181,7 @@ def test_outcome_rates_unknown_resource_is_skipped():
 
 
 # ── _compute_reassessment_prompts ─────────────────────────────────────────────
+
 
 def test_no_prompts_when_no_assessment_and_no_patterns():
     prompts = _compute_reassessment_prompts(None, [], [])
@@ -228,6 +235,7 @@ def test_multiple_patterns_generate_multiple_domain_prompts():
 
 
 # ── _days_since ───────────────────────────────────────────────────────────────
+
 
 def test_days_since_returns_none_for_no_assessment():
     assert _days_since(None) is None

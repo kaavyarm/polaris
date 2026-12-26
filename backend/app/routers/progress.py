@@ -69,16 +69,12 @@ async def get_dashboard(
             for s in data["trajectory"]
         ],
         domain_trends={
-            domain: DomainTrend(**trend)
-            for domain, trend in data["domain_trends"].items()
+            domain: DomainTrend(**trend) for domain, trend in data["domain_trends"].items()
         },
         outcome_rates={
-            domain: OutcomeRate(**rate)
-            for domain, rate in data["outcome_rates"].items()
+            domain: OutcomeRate(**rate) for domain, rate in data["outcome_rates"].items()
         },
-        reassessment_prompts=[
-            ReassessmentPrompt(**p) for p in data["reassessment_prompts"]
-        ],
+        reassessment_prompts=[ReassessmentPrompt(**p) for p in data["reassessment_prompts"]],
         active_patterns=[
             PatternSummary(
                 domain_tag=p.domain_tag,

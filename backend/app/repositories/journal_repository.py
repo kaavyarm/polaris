@@ -43,9 +43,7 @@ class JournalRepository:
         await self.db.flush()
         return entry
 
-    async def list_for_child(
-        self, child_id: uuid.UUID, limit: int = 60
-    ) -> list[JournalEntry]:
+    async def list_for_child(self, child_id: uuid.UUID, limit: int = 60) -> list[JournalEntry]:
         result = await self.db.execute(
             select(JournalEntry)
             .where(JournalEntry.child_id == child_id)
