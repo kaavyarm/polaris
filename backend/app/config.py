@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     recommendation_cache_ttl: int = 0  # seconds; 0 = disabled
     resend_api_key: str = ""
     email_from: str = "onboarding@resend.dev"
+    admin_emails: str = ""  # comma-separated; empty = nobody can read /admin routes
+
+    @property
+    def admin_email_set(self) -> set[str]:
+        return {e.strip().lower() for e in self.admin_emails.split(",") if e.strip()}
 
     @field_validator("jwt_secret")
     @classmethod

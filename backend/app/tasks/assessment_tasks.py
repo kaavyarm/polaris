@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-import asyncio
 import logging
 import uuid
 
+from app.tasks.runner import run_async
 from app.worker import celery_app
 
 logger = logging.getLogger(__name__)
@@ -64,5 +64,5 @@ def score_and_recommend(
 ) -> dict:
     assessment_id = uuid.UUID(assessment_id_str)
     task_record_id = uuid.UUID(task_record_id_str)
-    asyncio.run(_run_assessment(self, assessment_id, task_record_id, main_concern))
+    run_async(_run_assessment(self, assessment_id, task_record_id, main_concern))
     return {"status": "success", "assessment_id": assessment_id_str}

@@ -25,7 +25,7 @@ class AssessmentService:
     async def start(self, child_id: uuid.UUID) -> Assessment:
         assessment = await self.repo.create(child_id)
         await self.db.commit()
-        return assessment
+        return await self.repo.get_by_id(assessment.id)
 
     async def submit_responses(self, assessment_id: uuid.UUID, responses: list[dict]) -> Assessment:
         assessment = await self.repo.get_by_id(assessment_id)

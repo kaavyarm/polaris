@@ -3,8 +3,6 @@ import logging
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
-
-logger = logging.getLogger(__name__)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -25,6 +23,8 @@ from app.schemas.recommendation import (
     RecommendedResource,
 )
 from app.services.recommendation_service import RecommendationService
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/recommendations", tags=["recommendations"])
 

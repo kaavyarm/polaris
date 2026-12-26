@@ -32,6 +32,8 @@ class AssessmentRepository:
                 selectinload(Assessment.domain_scores),
                 selectinload(Assessment.subdomain_scores),
             )
+            # Callers re-read after writing; refresh collections already loaded in this session
+            .execution_options(populate_existing=True)
         )
         return result.scalar_one_or_none()
 

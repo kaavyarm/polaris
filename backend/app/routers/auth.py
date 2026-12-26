@@ -26,7 +26,7 @@ async def request_magic_link(
 
 
 @router.post("/verify", response_model=TokenPair)
-async def verify_magic_link(body: MagicLinkRequest, token: str, db: AsyncSession = Depends(get_db)):
+async def verify_magic_link(token: str, db: AsyncSession = Depends(get_db)):
     service = AuthService(db)
     result = await service.verify_magic_link(token)
     if not result:

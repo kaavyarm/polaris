@@ -16,12 +16,21 @@ function loadCached(childId) {
 function saveCached(childId, data) {
   try {
     localStorage.setItem(`${STORAGE_KEY}_${childId}`, JSON.stringify(data));
-  } catch {}
+  } catch {
+    // storage full or unavailable — the cache is optional
+  }
 }
 
 export function useProgress(childId) {
   const [dashboard, setDashboard] = useState(() => (childId ? loadCached(childId) : null));
   const [loading, setLoading] = useState(false);
+
+  // Swap to the new child's cached dashboard as soon as childId changes
+  const [loadedChildId, setLoadedChildId] = useState(childId);
+  if (childId !== loadedChildId) {
+    setLoadedChildId(childId);
+    setDashboard(childId ? loadCached(childId) : null);
+  }
 
   const refresh = useCallback(async () => {
     if (!childId || !tokenStore.isLoggedIn()) return;
@@ -38,18 +47,17 @@ export function useProgress(childId) {
   }, [childId]);
 
   useEffect(() => {
-    if (!childId) {
-      setDashboard(null);
-      return;
-    }
-    const cached = loadCached(childId);
-    if (cached) setDashboard(cached);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount; refresh() shows a loading state
     refresh();
-  }, [childId, refresh]);
+  }, [refresh]);
 
   const clearProgress = useCallback((id = childId) => {
     if (id) {
-      try { localStorage.removeItem(`${STORAGE_KEY}_${id}`); } catch {}
+      try {
+        localStorage.removeItem(`${STORAGE_KEY}_${id}`);
+      } catch {
+        // storage unavailable — nothing cached to clear
+      }
     }
     setDashboard(null);
   }, [childId]);

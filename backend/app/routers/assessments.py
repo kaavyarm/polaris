@@ -7,6 +7,7 @@ from app.config import settings
 from app.database import get_db
 from app.dependencies import current_user_id
 from app.limiter import limiter
+from app.models.assessment import Assessment
 from app.repositories.assessment_repository import AssessmentRepository
 from app.repositories.background_task_repository import BackgroundTaskRepository
 from app.repositories.child_repository import ChildRepository
@@ -38,6 +39,16 @@ def _assessment_out(a) -> AssessmentOut:
             for ss in a.subdomain_scores
         ],
     )
+
+
+async def _get_owned_assessment(
+    assessment_id: uuid.UUID, user_id: uuid.UUID, db: AsyncSession
+) -> Assessment:
+    """404 (not 403) when the assessment belongs to someone else, so IDs can't be probed."""
+    assessment = await AssessmentRepository(db).get_by_id(assessment_id)
+    if not assessment or not await ChildRepository(db).get_by_id(assessment.child_id, user_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assessment not found")
+    return assessment
 
 
 @router.post("", response_model=AssessmentOut, status_code=status.HTTP_201_CREATED)
@@ -79,6 +90,7 @@ async def submit_responses(
     user_id: uuid.UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
+    await _get_owned_assessment(assessment_id, user_id, db)
     service = AssessmentService(db)
     try:
         assessment = await service.submit_responses(
@@ -105,9 +117,7 @@ async def complete_assessment(
     user_id: uuid.UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
-    assessment = await AssessmentRepository(db).get_by_id(assessment_id)
-    if not assessment:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assessment not found")
+    assessment = await _get_owned_assessment(assessment_id, user_id, db)
     if assessment.completed_at is not None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Assessment already completed"
@@ -169,6 +179,7 @@ async def complete_domain_assessment(
     user_id: uuid.UUID = Depends(current_user_id),
     db: AsyncSession = Depends(get_db),
 ):
+    await _get_owned_assessment(assessment_id, user_id, db)
     service = AssessmentService(db)
     try:
         assessment = await service.complete_domain(

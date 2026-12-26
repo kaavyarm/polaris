@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   createJournalEntry,
   deleteJournalEntry,
@@ -42,28 +42,30 @@ function detectPatternsLocally(entries) {
 
 export function useJournal(childId) {
   const [entries, setEntries] = useState(readStored);
-  const [patterns, setPatterns] = useState(() => detectPatternsLocally(readStored()));
+  const patterns = useMemo(() => detectPatternsLocally(entries), [entries]);
   const [loading, setLoading] = useState(false);
 
   // Persist to localStorage (keep last MAX_LOCAL_ENTRIES)
   useEffect(() => {
     const toStore = entries.slice(0, MAX_LOCAL_ENTRIES);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
-    setPatterns(detectPatternsLocally(entries));
   }, [entries]);
 
   // Sync from backend on mount
   useEffect(() => {
     if (!childId || !tokenStore.isLoggedIn()) return;
-    setLoading(true);
-    listJournalEntries(childId)
-      .then((data) => {
+    async function load() {
+      setLoading(true);
+      try {
+        const data = await listJournalEntries(childId);
         setEntries(data.entries);
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error("Failed to load journal entries:", err);
-      })
-      .finally(() => setLoading(false));
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
   }, [childId]);
 
   const addEntry = useCallback(
@@ -104,7 +106,6 @@ export function useJournal(childId) {
   const clearJournal = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
     setEntries([]);
-    setPatterns([]);
   }, []);
 
   return { entries, patterns, loading, addEntry, removeEntry, clearJournal };

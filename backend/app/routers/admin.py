@@ -6,7 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.dependencies import current_user_id
+from app.dependencies import current_admin_id
 from app.schemas.admin import (
     EngagementMetrics,
     OnboardingMetrics,
@@ -22,10 +22,10 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 @router.get("/metrics", response_model=SuccessMetricsOut)
 async def get_success_metrics(
     period_days: int = 30,
-    user_id: uuid.UUID = Depends(current_user_id),
+    user_id: uuid.UUID = Depends(current_admin_id),
     db: AsyncSession = Depends(get_db),
 ):
-    """Aggregate success metrics for the platform. Requires authentication."""
+    """Aggregate success metrics for the platform. Admins only."""
     now = datetime.now(UTC)
     since = now - timedelta(days=period_days)
 

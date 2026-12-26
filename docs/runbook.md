@@ -162,6 +162,14 @@ fly logs --app polaris-api -n 200    # last 200 lines
 
 ## Success metrics
 
+Admins only. Set the allowlist first (comma-separated; unset means every request gets a 403):
+
+```bash
+fly secrets set ADMIN_EMAILS=you@example.com --app polaris-api
+```
+
+Then call it with that account's access token:
+
 ```bash
 curl -H "Authorization: Bearer <token>" \
   https://polaris-api.fly.dev/admin/metrics?period_days=30
