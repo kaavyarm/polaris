@@ -96,6 +96,10 @@ export async function logout() {
   tokenStore.clear();
 }
 
+export async function deleteAccount() {
+  return request("/auth/account", { method: "DELETE" });
+}
+
 // ── Children ─────────────────────────────────────────────────────────────────
 
 export async function createChild(name, dateOfBirth = null) {

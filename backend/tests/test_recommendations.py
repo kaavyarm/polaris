@@ -85,6 +85,7 @@ class TestSubdomainSupersedes:
         all_resources = result["Assessments"] + result["Professionals"]
         assert all("reason" in r for r in all_resources)
         assert all(r["reason"] is not None for r in all_resources)
+        assert not any("%" in r["reason"] for r in all_resources)
 
 
 class TestResourceLibraryIntegrity:

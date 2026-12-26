@@ -72,7 +72,7 @@ function StartHereStrip({ recommendations, interactions, onInteract, onResourceC
                 >
                   {isSaved ? "✓ Saved" : "+ Save"}
                 </button>
-                <span className="startHereCard__cta">View details →</span>
+                <button className="startHereCard__cta" aria-label={`View details: ${resource.title}`}>View details →</button>
               </div>
             </div>
           );
@@ -95,6 +95,8 @@ function RecommendationsPage({
   onOpenDashboard,
   onStartDomainAssessment,
   onRestart,
+  onOpenAccount,
+  isLoggedIn,
 }) {
   const [selectedResource, setSelectedResource] = useState(null);
   const [activeTab, setActiveTab] = useState("all");
@@ -143,6 +145,9 @@ function RecommendationsPage({
                 </button>
                 <button className="journalNavBtn" onClick={onOpenDashboard}>
                   📊 Progress
+                </button>
+                <button className="journalNavBtn" onClick={onOpenAccount}>
+                  {isLoggedIn ? "👤 Account" : "👤 Sign in to save"}
                 </button>
               </div>
             </div>

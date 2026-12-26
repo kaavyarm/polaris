@@ -1,9 +1,11 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.background_task import BackgroundTask
+from app.models.child import Child
 from app.models.user import MagicLinkToken, RefreshToken, User
 
 
@@ -31,6 +33,13 @@ class UserRepository:
             return user, False
         user = await self.create(email)
         return user, True
+
+    async def delete_with_all_data(self, user_id: uuid.UUID) -> None:
+        # Task records only lose their child_id on cascade, so remove them explicitly
+        children = select(Child.id).where(Child.user_id == user_id)
+        await self.db.execute(delete(BackgroundTask).where(BackgroundTask.child_id.in_(children)))
+        # Everything else is removed by ON DELETE CASCADE from users
+        await self.db.execute(delete(User).where(User.id == user_id))
 
     async def create_magic_link_token(
         self, user_id: uuid.UUID, token_hash: str, expires_at: datetime

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { getLocalHelp, getResourceLinks } from "../data/resourceLinks";
 import { resourceDescriptions } from "../data/resourceDescriptions";
 
 const TYPE_COLORS = {
@@ -9,6 +10,8 @@ const TYPE_COLORS = {
 };
 
 function ResourceModal({ resource, onClose }) {
+  const links = getResourceLinks(resource);
+  const localHelp = getLocalHelp(resource);
   const meta = resourceDescriptions[resource.id] ?? {};
 
   useEffect(() => {
@@ -23,7 +26,7 @@ function ResourceModal({ resource, onClose }) {
 
   return (
     <div className="modalOverlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={(e) => e.stopPropagation()}>
         <button className="modal__close" onClick={onClose} aria-label="Close">
           ✕
         </button>
@@ -39,7 +42,7 @@ function ResourceModal({ resource, onClose }) {
           {resource.type}
         </div>
 
-        <h2 className="modal__title">{resource.title}</h2>
+        <h2 id="modal-title" className="modal__title">{resource.title}</h2>
 
         {resource.reason && (
           <p className="modal__reason">
@@ -61,6 +64,30 @@ function ResourceModal({ resource, onClose }) {
             <p>{meta.benefit}</p>
           </div>
         )}
+
+        {localHelp && (
+          <div className="modal__section">
+            <h3 className="modal__sectionLabel">How to find local help</h3>
+            <ol className="modal__steps">
+              {localHelp.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+          </div>
+        )}
+
+        <div className="modal__section">
+          <h3 className="modal__sectionLabel">Trusted places to start</h3>
+          <ul className="modal__links">
+            {links.map((link) => (
+              <li key={link.url}>
+                <a href={link.url} target="_blank" rel="noopener noreferrer">
+                  {link.label}<span className="visuallyHidden"> (opens in a new tab)</span>
+                </a>
+                <span className="modal__linkSource">{link.source}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="modal__linkNote">Links and services are for families in the United States.</p>
+        </div>
       </div>
     </div>
   );

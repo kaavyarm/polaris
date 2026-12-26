@@ -7,7 +7,6 @@ function DomainAssessmentCard({ domain, score, isCompleted, onStart }) {
     <div className={`domainAssessmentCard ${support.color}`}>
       <div className="domainAssessmentCard__header">
         <span className="domainAssessmentCard__domain">{domain}</span>
-        <span className="domainAssessmentCard__score">{score}%</span>
       </div>
       <p className="domainAssessmentCard__level">{support.label}</p>
       <button className="domainAssessmentCard__btn" onClick={() => onStart(domain)}>

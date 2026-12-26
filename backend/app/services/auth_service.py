@@ -115,3 +115,8 @@ class AuthService:
         await self.repo.revoke_refresh_token(record)
         await self.db.commit()
         return True
+
+    async def delete_account(self, user_id: uuid.UUID) -> None:
+        """Permanently delete the user and everything recorded about their children."""
+        await self.repo.delete_with_all_data(user_id)
+        await self.db.commit()

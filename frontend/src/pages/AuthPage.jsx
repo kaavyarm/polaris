@@ -40,7 +40,7 @@ function AuthPage({ auth, onAuthenticated }) {
               autoFocus
             />
             {auth.error && (
-              <p style={{ color: "#dc2626", marginTop: 8, fontSize: 14 }}>{auth.error}</p>
+              <p style={{ color: "#b91c1c", marginTop: 8, fontSize: 14 }}>{auth.error}</p>
             )}
             <button className="primaryButton" type="submit" disabled={auth.loading}>
               {auth.loading ? "Sending…" : "Send sign-in link"}

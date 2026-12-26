@@ -4,7 +4,13 @@ Personalised support plans for families of neurodivergent children.
 
 Parents answer a 20-question adaptive assessment about their child's needs across six developmental domains. Polaris scores each domain, ranks a curated resource library against the results, and produces a structured support plan — a prioritised list of professionals, assessments, interventions, and daily tools matched to the child's specific profile.
 
-**Live:** [polaris.app](https://polaris-pi-one.vercel.app)
+**Live:** [polaris-pi-one.vercel.app](https://polaris-pi-one.vercel.app)
+
+| Support plan | What to do next |
+|---|---|
+| ![Support plan with three suggested first steps](docs/screenshots/support-plan.png) | ![Resource details with steps for finding local help and trusted links](docs/screenshots/resource.png) |
+| **Welcome** | **Journal** |
+| ![Welcome screen](docs/screenshots/welcome.png) | ![Journal entry form](docs/screenshots/journal.png) |
 
 ---
 
@@ -45,7 +51,7 @@ See [`docs/architecture.md`](docs/architecture.md) for a full breakdown.
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, Vite 6 |
+| Frontend | React 19, Vite 8 |
 | Backend | FastAPI, SQLAlchemy 2.0 (async), Alembic |
 | Database | PostgreSQL 16 |
 | Queue | Celery + Redis |
@@ -123,7 +129,10 @@ npm run dev
 cd backend && pytest tests/ -k "not integration"
 
 # Frontend unit tests
-cd tests/frontend && npm test
+cd tests && npm test
+
+# Browser and accessibility tests
+cd frontend && npx playwright install chromium && npm run build && npm run test:e2e
 ```
 
 ---

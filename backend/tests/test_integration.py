@@ -405,3 +405,40 @@ def test_get_dashboard(client, auth_headers, child_id):
     assert "outcome_rates" in body
     assert "reassessment_prompts" in body
     assert "active_patterns" in body
+
+
+# ── Account deletion ──────────────────────────────────────────────────────────
+
+
+@skip
+def test_delete_account_removes_all_family_data(client):
+    from sqlalchemy import text
+
+    from app.database import AsyncSessionLocal
+
+    user_id, token = asyncio.run(_create_user_and_token())
+    headers = {"Authorization": f"Bearer {token}"}
+    child = client.post("/children", json={"name": "Sam"}, headers=headers).json()["id"]
+    entry = {"domain_tag": "Communication", "intensity": 2, "free_text": "Asked for juice"}
+    client.post(f"/children/{child}/journal", json=entry, headers=headers)
+    aid = client.post("/assessments", json={"child_id": child}, headers=headers).json()["id"]
+    client.post(f"/assessments/{aid}/complete", headers=headers)
+
+    async def count_rows() -> list[int]:
+        queries = {
+            "SELECT count(*) FROM users WHERE id = :id": user_id,
+            "SELECT count(*) FROM children WHERE id = :id": child,
+            "SELECT count(*) FROM journal_entries WHERE child_id = :id": child,
+            "SELECT count(*) FROM assessments WHERE id = :id": aid,
+            "SELECT count(*) FROM background_tasks WHERE payload->>'main_concern' IS NULL"
+            " AND (assessment_id = :id OR assessment_id IS NULL)": aid,
+        }
+        async with AsyncSessionLocal() as db:
+            return [(await db.execute(text(q), {"id": v})).scalar_one() for q, v in queries.items()]
+
+    before = client.portal.call(count_rows)
+    assert min(before) >= 1
+
+    assert client.delete("/auth/account", headers=headers).status_code == 204
+    after = client.portal.call(count_rows)
+    assert after == [0, 0, 0, 0, before[4] - 1]

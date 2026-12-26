@@ -36,9 +36,9 @@ const THERAPY_TYPES = [
 
 const INTENSITY_LABELS = {
   1: { label: "Barely noticeable", color: "#15803d" },
-  2: { label: "Mild",              color: "#65a30d" },
-  3: { label: "Moderate",          color: "#d97706" },
-  4: { label: "Significant",       color: "#dc2626" },
+  2: { label: "Mild",              color: "#4d7c0f" },
+  3: { label: "Moderate",          color: "#b45309" },
+  4: { label: "Significant",       color: "#b91c1c" },
   5: { label: "Most intense ever", color: "#7f1d1d" },
 };
 
