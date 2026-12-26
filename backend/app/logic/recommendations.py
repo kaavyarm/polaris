@@ -275,6 +275,16 @@ def _total_score(components: dict, weights: dict = DEFAULT_WEIGHTS) -> int:
 # ── Provenance string ────────────────────────────────────────────────────────
 
 
+def _level_text(score: int) -> str:
+    """Families see support levels, never raw scores (docs/responsible_design.md).
+    Thresholds match SUPPORT_THRESHOLDS in the frontend."""
+    if score >= 80:
+        return "lower support need"
+    if score >= 50:
+        return "moderate support need"
+    return "higher support need"
+
+
 def _build_provenance(
     resource: dict,
     domain_scores: dict,
@@ -291,23 +301,23 @@ def _build_provenance(
         for key, threshold in resource["subdomainUnlocks"].items():
             if key not in AGGREGATE_SUBDOMAIN_KEYS and sub_scores.get(key, 101) <= threshold:
                 name = SUBDOMAIN_NAMES.get(key, key)
-                parts.append(f"{name}: {sub_scores[key]}% (deep-dive)")
+                parts.append(f"{name}: {_level_text(sub_scores[key])} (deep-dive)")
                 break
         if not parts:
             match = next(((k, s) for k, s in sub_scores.items() if s <= 80), None)
             if match:
                 name = SUBDOMAIN_NAMES.get(match[0], match[0])
-                parts.append(f"{name}: {match[1]}% (deep-dive)")
+                parts.append(f"{name}: {_level_text(match[1])} (deep-dive)")
     elif sq >= 2:
         for key, threshold in resource["domainUnlocks"].items():
             if key not in ("_anyDomain", "_any2Domains", "_any3Domains"):
                 if domain_scores.get(key, 101) <= threshold:
-                    parts.append(f"{key}: {domain_scores[key]}%")
+                    parts.append(f"{key}: {_level_text(domain_scores[key])}")
                     break
         if not parts:
             match = next(((k, s) for k, s in domain_scores.items() if s <= 80), None)
             if match:
-                parts.append(f"{match[0]}: {match[1]}%")
+                parts.append(f"{match[0]}: {_level_text(match[1])}")
     else:
         parts.append("Multiple support areas")
 

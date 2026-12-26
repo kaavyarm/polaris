@@ -2,12 +2,14 @@ import { expect } from "@playwright/test";
 
 const planHeading = (page) => page.getByRole("heading", { name: "Your Support Plan" });
 
-/** Opens the app with empty storage and clicks through the welcome screen. */
+/** Opens the app with empty storage and clicks through the welcome and consent screens. */
 export async function startAssessment(page) {
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.getByRole("button", { name: "Get started" }).click();
+  await page.getByRole("checkbox", { name: /parent or legal guardian/ }).check();
+  await page.getByRole("button", { name: "Agree and continue" }).click();
   await expect(page.locator(".questionCount")).toBeVisible();
 }
 

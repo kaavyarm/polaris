@@ -53,14 +53,14 @@ Polaris's support domains are informed by — but do not replicate — published
 
 - Magic-link auth avoids storing passwords entirely.
 - Families can restart at any time, clearing all local state.
-- No tracking without explicit opt-in: PostHog analytics are only active when `VITE_POSTHOG_KEY` is set by the operator; families receive no analytics-related notices if analytics is not configured.
+- A consent screen explains what is collected and where it is kept, and must be accepted before the first question. Changing `CONSENT_VERSION` in `frontend/src/consent.js` asks everyone again.
+- No tracking without explicit opt-in: PostHog only loads if the operator sets `VITE_POSTHOG_KEY` **and** the parent ticks the optional box on the consent screen.
+- Families can delete their account from the profile page (`DELETE /auth/account`). This removes the user, children, assessments, journal, interactions and background task records. Database backups expire on their own schedule.
 
 ---
 
 ## Future obligations
 
-- [ ] Add explicit informed consent screen before first assessment
 - [ ] Provide data export (GDPR Article 20 portability)
-- [ ] Add account deletion endpoint
 - [ ] Localisation / cultural adaptation before expanding beyond English-speaking markets
 - [ ] Independent review of question framing by a disability advocate or autistic self-advocate

@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
+import AccountSection from "../components/AccountSection";
+import { getSupportLevel } from "../logic/scoringEngine";
 import { getChild } from "../services/api";
 
-const SUPPORT_LEVEL = (score) => {
-  if (score >= 80) return { label: "Lower support need", color: "green" };
-  if (score >= 50) return { label: "Moderate support need", color: "yellow" };
-  return { label: "Higher support need", color: "red" };
-};
 
 function ChildProfilePage({ childId, onStartAssessment, onViewSupport, onBack }) {
   const [child, setChild] = useState(null);
@@ -33,10 +30,11 @@ function ChildProfilePage({ childId, onStartAssessment, onViewSupport, onBack })
     return (
       <main className="app">
         <section className="shell">
-          <p className="helper" style={{ color: "#dc2626" }}>
+          <p className="helper" style={{ color: "#b91c1c" }}>
             {error ?? "Profile not found."}
           </p>
           <button className="backBtn" onClick={onBack}>Back</button>
+          <AccountSection />
         </section>
       </main>
     );
@@ -63,11 +61,10 @@ function ChildProfilePage({ childId, onStartAssessment, onViewSupport, onBack })
         {child.domain_scores.length > 0 && (
           <div className="scoreGrid" style={{ marginTop: 24 }}>
             {child.domain_scores.map((ds) => {
-              const level = SUPPORT_LEVEL(ds.score);
+              const level = getSupportLevel(ds.score);
               return (
                 <div key={ds.domain} className={`scoreCard ${level.color}`}>
                   <span>{ds.domain}</span>
-                  <strong>{ds.score}%</strong>
                   <p>{level.label}</p>
                 </div>
               );
@@ -87,6 +84,7 @@ function ChildProfilePage({ childId, onStartAssessment, onViewSupport, onBack })
         </div>
 
         <button className="backBtn" onClick={onBack}>Back</button>
+        <AccountSection />
       </section>
     </main>
   );

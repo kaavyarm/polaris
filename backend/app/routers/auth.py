@@ -1,8 +1,11 @@
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.database import get_db
+from app.dependencies import current_user_id
 from app.limiter import limiter
 from app.schemas.auth import MagicLinkRequest, RefreshRequest, TokenPair
 from app.services.auth_service import AuthService
@@ -53,3 +56,11 @@ async def refresh_token(body: RefreshRequest, db: AsyncSession = Depends(get_db)
 async def logout(body: RefreshRequest, db: AsyncSession = Depends(get_db)):
     service = AuthService(db)
     await service.logout(body.refresh_token)
+
+
+@router.delete("/account", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_account(
+    user_id: uuid.UUID = Depends(current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    await AuthService(db).delete_account(user_id)

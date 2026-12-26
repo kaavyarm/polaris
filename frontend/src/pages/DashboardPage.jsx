@@ -1,26 +1,15 @@
 import ReassessmentPromptCard from "../components/ReassessmentPromptCard";
 import { DOMAIN_COLORS } from "../data/domainColors";
+import { getSupportLevel } from "../logic/scoringEngine";
 
 const TREND_ARROW = { improving: "↑", declining: "↓", stable: "→", new: "★" };
-const TREND_COLOR = { improving: "#16a34a", declining: "#dc2626", stable: "#64748b", new: "#6366f1" };
+const TREND_COLOR = { improving: "#166534", declining: "#b91c1c", stable: "#64748b", new: "#6366f1" };
 
-function scoreColor(score) {
-  if (score <= 50) return "#dc2626";
-  if (score <= 70) return "#d97706";
-  return "#16a34a";
-}
-
-function scoreLabel(score) {
-  if (score <= 50) return "Needs support";
-  if (score <= 70) return "Some challenges";
-  return "Doing well";
-}
+const LEVEL_COLOR = { green: "#166534", yellow: "#854d0e", red: "#b91c1c" };
 
 function DomainScoreCard({ domain, trend }) {
   const colors = DOMAIN_COLORS[domain] || DOMAIN_COLORS["Other"];
-  const score = trend.current;
-  const color = scoreColor(score);
-  const pct = Math.max(4, score);
+  const level = getSupportLevel(trend.current);
 
   return (
     <div className="domainScoreCard" style={{ borderColor: colors.border }}>
@@ -37,19 +26,12 @@ function DomainScoreCard({ domain, trend }) {
         )}
       </div>
       <div className="domainScoreCard__body">
-        <div className="domainScoreCard__barWrap">
-          <div
-            className="domainScoreCard__bar"
-            style={{ width: `${pct}%`, background: color }}
-          />
-        </div>
-        <div className="domainScoreCard__footer">
-          <span className="domainScoreCard__score" style={{ color }}>{score}</span>
-          <span className="domainScoreCard__label" style={{ color }}>{scoreLabel(score)}</span>
-        </div>
+        <span className="domainScoreCard__label" style={{ color: LEVEL_COLOR[level.color] }}>
+          {level.label}
+        </span>
         {trend.previous != null && (
           <p className="domainScoreCard__prev">
-            Previous: {trend.previous}
+            Last time: {getSupportLevel(trend.previous).label.toLowerCase()}
           </p>
         )}
       </div>
@@ -69,7 +51,7 @@ function JournalInsightPanel({ patterns }) {
         {patterns.map((p) => {
           const colors = DOMAIN_COLORS[p.domain_tag] || DOMAIN_COLORS["Other"];
           const intensity = p.avg_intensity;
-          const intensityColor = intensity > 4 ? "#dc2626" : intensity >= 3 ? "#d97706" : "#16a34a";
+          const intensityColor = intensity > 4 ? "#b91c1c" : intensity >= 3 ? "#854d0e" : "#166534";
           return (
             <div
               key={p.domain_tag}
@@ -169,9 +151,9 @@ export default function DashboardPage({ dashboard, loading, onBack, onStartAsses
 
           {dashboard.domain_trends && Object.keys(dashboard.domain_trends).length > 0 && (
             <section className="dashboard__section">
-              <h2 className="dashboard__sectionTitle">Domain scores</h2>
+              <h2 className="dashboard__sectionTitle">Support levels by area</h2>
               <p className="dashboard__sectionHint">
-                Scores are on a 0–100 scale. Higher is better. Scores update each time you complete a check-in.
+                Based on your answers, not a clinical assessment. Arrows show change since your last check-in.
               </p>
               <div className="domainScoreGrid">
                 {Object.entries(dashboard.domain_trends).map(([domain, trend]) => (

@@ -8,6 +8,7 @@
  *   diagnosis_relevance:  +2 = matching dx, 0 = universal, -1 = restricted but no match
  */
 
+import { getSupportLevel } from "./scoringEngine";
 import { resourceLibrary } from "../data/resourceLibrary";
 
 // Resources with age or diagnosis restrictions (others are universal)
@@ -200,30 +201,32 @@ function computeComponents(resource, subScores, primaryDomain, childAge, diagnos
 
 // ── Provenance string ─────────────────────────────────────────────────────────
 
+const levelText = (score) => getSupportLevel(score).label.toLowerCase();
+
 function buildProvenance(resource, domainScores, subScores, components, diagnoses) {
   const parts = [];
 
   if (components.signal_quality === 3 && Object.keys(subScores).length) {
     for (const [key, threshold] of Object.entries(resource.subdomainUnlocks)) {
       if (!AGGREGATE_SUBDOMAIN_KEYS.has(key) && (subScores[key] ?? 101) <= threshold) {
-        parts.push(`${SUBDOMAIN_NAMES[key] ?? key}: ${subScores[key]}% (deep-dive)`);
+        parts.push(`${SUBDOMAIN_NAMES[key] ?? key}: ${levelText(subScores[key])} (deep-dive)`);
         break;
       }
     }
     if (!parts.length) {
       const match = Object.entries(subScores).find(([, s]) => s <= 80);
-      if (match) parts.push(`${SUBDOMAIN_NAMES[match[0]] ?? match[0]}: ${match[1]}% (deep-dive)`);
+      if (match) parts.push(`${SUBDOMAIN_NAMES[match[0]] ?? match[0]}: ${levelText(match[1])} (deep-dive)`);
     }
   } else if (components.signal_quality >= 2) {
     for (const [key, threshold] of Object.entries(resource.domainUnlocks)) {
       if (!["_anyDomain", "_any2Domains", "_any3Domains"].includes(key) && (domainScores[key] ?? 101) <= threshold) {
-        parts.push(`${key}: ${domainScores[key]}%`);
+        parts.push(`${key}: ${levelText(domainScores[key])}`);
         break;
       }
     }
     if (!parts.length) {
       const match = Object.entries(domainScores).find(([, s]) => s <= 80);
-      if (match) parts.push(`${match[0]}: ${match[1]}%`);
+      if (match) parts.push(`${match[0]}: ${levelText(match[1])}`);
     }
   } else {
     parts.push("Multiple support areas");

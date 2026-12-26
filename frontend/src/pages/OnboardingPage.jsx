@@ -1,6 +1,8 @@
 import { useState } from "react";
+import ConsentScreen from "../components/ConsentScreen";
 import ProgressBar from "../components/ProgressBar";
 import QuestionScreen from "../components/QuestionScreen";
+import { hasConsent } from "../consent";
 
 function WelcomeScreen({ onStart, onSignIn }) {
   return (
@@ -22,7 +24,7 @@ function WelcomeScreen({ onStart, onSignIn }) {
         </div>
         <div className="welcomeScreen__bullet">
           <span className="welcomeScreen__bulletDot" />
-          <span>Your answers stay private and can be updated anytime</span>
+          <span>Your answers stay in this browser unless you sign in</span>
         </div>
       </div>
       <button className="primaryButton welcomeScreen__cta" onClick={onStart}>
@@ -50,6 +52,7 @@ function MilestoneBanner({ pct }) {
 
 function OnboardingPage({ assessment, onNavigateAuth }) {
   const [started, setStarted] = useState(() => assessment.currentIndex > 0);
+  const [consented, setConsented] = useState(hasConsent);
 
   if (!started) {
     return (
@@ -61,7 +64,17 @@ function OnboardingPage({ assessment, onNavigateAuth }) {
     );
   }
 
-  const pct = Math.round(assessment.progress * 100);
+  if (!consented) {
+    return (
+      <main className="app">
+        <section className="shell">
+          <ConsentScreen onAgree={() => setConsented(true)} onBack={() => setStarted(false)} />
+        </section>
+      </main>
+    );
+  }
+
+  const pct = assessment.progress;
 
   return (
     <main className="app">

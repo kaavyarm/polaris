@@ -35,10 +35,11 @@ function groupByWeek(entries) {
 
 function ValenceDot({ valence }) {
   if (!valence) return null;
-  const colors = { positive: "#16a34a", negative: "#dc2626", neutral: "#94a3b8" };
+  const colors = { positive: "#166534", negative: "#b91c1c", neutral: "#94a3b8" };
   return (
     <span
       className="journalEntry__valenceDot"
+      role="img"
       style={{ background: colors[valence] }}
       title={valence}
       aria-label={valence}

@@ -13,6 +13,7 @@ import JournalPage from "./pages/JournalPage";
 import DashboardPage from "./pages/DashboardPage";
 import AuthPage from "./pages/AuthPage";
 import ChildProfilePage from "./pages/ChildProfilePage";
+import CreateChildPage from "./pages/CreateChildPage";
 import {
   completeAssessment,
   completeDomainAssessment,
@@ -181,6 +182,14 @@ function App() {
     analyticsReset();
   }
 
+  // Unlike handleRestart, keeps the journal and saved resources
+  function handleNewAssessment() {
+    assessment.restart();
+    setActiveAssessmentId(null);
+    assessmentCompletedRef.current = false;
+    setPage("onboarding");
+  }
+
   function handleInteract(resourceId, state, resource) {
     interact(resourceId, state, resource);
     track("resource_interacted", { resource_id: resourceId, state });
@@ -238,17 +247,28 @@ function App() {
 
     syncToBackend();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [assessment.isComplete]);
+  }, [assessment.isComplete, activeChildId]);
 
   if (currentPage === "auth") {
     return <AuthPage auth={auth} onAuthenticated={handleAuthSuccess} />;
+  }
+
+  if (currentPage === "createChild") {
+    return (
+      <CreateChildPage
+        onCreated={(child) => {
+          setActiveChildId(child.id);
+          setPage("onboarding"); // shows the plan instead if the questions are already answered
+        }}
+      />
+    );
   }
 
   if (currentPage === "childProfile" && activeChildId) {
     return (
       <ChildProfilePage
         childId={activeChildId}
-        onStartAssessment={() => setPage("onboarding")}
+        onStartAssessment={handleNewAssessment}
         onViewSupport={() => setPage("recommendations")}
         onBack={() => setPage("onboarding")}
       />
@@ -294,7 +314,7 @@ function App() {
         dashboard={dashboard}
         loading={dashboardLoading}
         onBack={() => setPage("recommendations")}
-        onStartAssessment={() => setPage("onboarding")}
+        onStartAssessment={handleNewAssessment}
       />
     );
   }
@@ -313,6 +333,12 @@ function App() {
       onOpenDashboard={() => { refreshDashboard(); setPage("dashboard"); }}
       onStartDomainAssessment={handleStartDomainAssessment}
       onRestart={handleRestart}
+      onOpenAccount={() => {
+        if (!auth.isLoggedIn) setPage("auth");
+        else if (activeChildId) setPage("childProfile");
+        else setPage("createChild");
+      }}
+      isLoggedIn={auth.isLoggedIn}
     />
   );
 }
