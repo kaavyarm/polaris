@@ -33,7 +33,10 @@ def _assessment_out(a) -> AssessmentOut:
         started_at=a.started_at,
         completed_at=a.completed_at,
         domain_scores=[DomainScoreOut(domain=ds.domain, score=ds.score) for ds in a.domain_scores],
-        subdomain_scores=[SubdomainScoreOut(subdomain_code=ss.subdomain_code, score=ss.score) for ss in a.subdomain_scores],
+        subdomain_scores=[
+            SubdomainScoreOut(subdomain_code=ss.subdomain_code, score=ss.score)
+            for ss in a.subdomain_scores
+        ],
     )
 
 
@@ -92,7 +95,9 @@ async def submit_responses(
     status_code=status.HTTP_202_ACCEPTED,
     response_model=TaskAcceptedOut,
 )
-@limiter.limit(lambda: settings.rate_limit_complete if settings.rate_limit_enabled else "10000/minute")
+@limiter.limit(
+    lambda: settings.rate_limit_complete if settings.rate_limit_enabled else "10000/minute"
+)
 async def complete_assessment(
     request: Request,
     assessment_id: uuid.UUID,
@@ -104,7 +109,9 @@ async def complete_assessment(
     if not assessment:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assessment not found")
     if assessment.completed_at is not None:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Assessment already completed")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Assessment already completed"
+        )
 
     task_id = uuid.uuid4()
     bg_repo = BackgroundTaskRepository(db)
@@ -118,6 +125,7 @@ async def complete_assessment(
     await db.commit()
 
     from app.tasks.assessment_tasks import score_and_recommend
+
     score_and_recommend.apply_async(
         args=[str(assessment_id), str(task_record.id), main_concern],
         task_id=str(task_record.id),
@@ -135,7 +143,9 @@ async def get_task_status(
     bg_repo = BackgroundTaskRepository(db)
     task = await bg_repo.get_latest_for_assessment(assessment_id)
     if not task:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No task found for this assessment")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="No task found for this assessment"
+        )
 
     child = await ChildRepository(db).get_by_id(task.child_id, user_id)
     if not child:

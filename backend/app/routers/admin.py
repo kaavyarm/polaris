@@ -29,19 +29,27 @@ async def get_success_metrics(
     now = datetime.now(UTC)
     since = now - timedelta(days=period_days)
 
-    onb = (await db.execute(
-        text("""
+    onb = (
+        (
+            await db.execute(
+                text("""
             SELECT
                 COUNT(*) AS total_started,
                 COUNT(completed_at) AS total_completed
             FROM assessments
             WHERE started_at >= :since
         """),
-        {"since": since},
-    )).mappings().one()
+                {"since": since},
+            )
+        )
+        .mappings()
+        .one()
+    )
 
-    ttr = (await db.execute(
-        text("""
+    ttr = (
+        (
+            await db.execute(
+                text("""
             SELECT
                 AVG(EXTRACT(EPOCH FROM (completed_at - started_at)) / 60)               AS avg_minutes,
                 PERCENTILE_CONT(0.5) WITHIN GROUP
@@ -52,29 +60,47 @@ async def get_success_metrics(
             WHERE completed_at IS NOT NULL
               AND started_at >= :since
         """),
-        {"since": since},
-    )).mappings().one()
+                {"since": since},
+            )
+        )
+        .mappings()
+        .one()
+    )
 
-    eng = (await db.execute(
-        text("""
+    eng = (
+        (
+            await db.execute(
+                text("""
             SELECT
                 COUNT(DISTINCT ri.child_id) AS with_interactions,
                 (SELECT COUNT(*) FROM children) AS total_children
             FROM resource_interactions ri
         """),
-    )).mappings().one()
+            )
+        )
+        .mappings()
+        .one()
+    )
 
-    out = (await db.execute(
-        text("""
+    out = (
+        (
+            await db.execute(
+                text("""
             SELECT
                 COUNT(*) FILTER (WHERE state IN ('tried', 'helpful')) AS total_tried,
                 COUNT(*) FILTER (WHERE state = 'helpful')             AS total_helpful
             FROM resource_interactions
         """),
-    )).mappings().one()
+            )
+        )
+        .mappings()
+        .one()
+    )
 
-    ret = (await db.execute(
-        text("""
+    ret = (
+        (
+            await db.execute(
+                text("""
             WITH recent AS (
                 SELECT DISTINCT child_id FROM resource_interactions WHERE updated_at >= :since
                 UNION
@@ -91,8 +117,12 @@ async def get_success_metrics(
             FROM prior p
             LEFT JOIN recent r ON r.child_id = p.child_id
         """),
-        {"since": since},
-    )).mappings().one()
+                {"since": since},
+            )
+        )
+        .mappings()
+        .one()
+    )
 
     total_started = onb["total_started"] or 0
     total_completed = onb["total_completed"] or 0

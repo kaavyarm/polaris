@@ -23,13 +23,15 @@ def send_magic_link(email: str, token: str) -> None:
     resend.api_key = settings.resend_api_key
     link = f"{settings.frontend_url}/auth/verify?token={token}"
 
-    resend.Emails.send({
-        "from": settings.email_from,
-        "to": email,
-        "subject": "Your Polaris sign-in link",
-        "html": _html(link),
-        "text": _text(link),
-    })
+    resend.Emails.send(
+        {
+            "from": settings.email_from,
+            "to": email,
+            "subject": "Your Polaris sign-in link",
+            "html": _html(link),
+            "text": _text(link),
+        }
+    )
 
 
 def _text(link: str) -> str:

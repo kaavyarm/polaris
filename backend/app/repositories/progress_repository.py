@@ -31,9 +31,7 @@ class ProgressRepository:
         await self.db.flush()
         return snapshot
 
-    async def list_for_child(
-        self, child_id: uuid.UUID, limit: int = 20
-    ) -> list[ProgressSnapshot]:
+    async def list_for_child(self, child_id: uuid.UUID, limit: int = 20) -> list[ProgressSnapshot]:
         result = await self.db.execute(
             select(ProgressSnapshot)
             .where(ProgressSnapshot.child_id == child_id)

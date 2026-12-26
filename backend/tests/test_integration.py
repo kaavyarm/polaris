@@ -20,6 +20,7 @@ skip = pytest.mark.skipif(not INTEGRATION_TESTS, reason="Set INTEGRATION_TESTS=1
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
 
+
 async def _create_user_and_token() -> tuple[uuid.UUID, str]:
     from app.database import AsyncSessionLocal
     from app.models.user import User
@@ -47,6 +48,7 @@ def auth_headers():
 @pytest.fixture(scope="module")
 def client():
     from app.main import app
+
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 
@@ -79,6 +81,7 @@ def assessment_id(client, auth_headers, child_id):
 
 # ── Health ────────────────────────────────────────────────────────────────────
 
+
 @skip
 def test_health(client):
     resp = client.get("/health")
@@ -89,6 +92,7 @@ def test_health(client):
 
 
 # ── Auth — token validation ───────────────────────────────────────────────────
+
 
 @skip
 def test_unauthenticated_request_returns_401(client):
@@ -103,6 +107,7 @@ def test_invalid_token_returns_401(client):
 
 
 # ── Children ──────────────────────────────────────────────────────────────────
+
 
 @skip
 def test_create_child(client, auth_headers, child_id):
@@ -125,6 +130,7 @@ def test_get_child(client, auth_headers, child_id):
 
 
 # ── Assessments ───────────────────────────────────────────────────────────────
+
 
 @skip
 def test_start_assessment(client, auth_headers, assessment_id):
@@ -204,6 +210,7 @@ def test_complete_already_completed_returns_400(client, auth_headers, assessment
 
 # ── Interactions ──────────────────────────────────────────────────────────────
 
+
 @skip
 def test_set_interaction(client, auth_headers, child_id):
     resource_id = "TOOL-001"
@@ -239,6 +246,7 @@ def test_dismiss_interaction(client, auth_headers, child_id):
 
 # ── Journal ───────────────────────────────────────────────────────────────────
 
+
 @skip
 def test_create_journal_entry(client, auth_headers, child_id):
     resp = client.post(
@@ -273,6 +281,7 @@ def test_get_patterns(client, auth_headers, child_id):
 
 
 # ── Progress + Dashboard ──────────────────────────────────────────────────────
+
 
 @skip
 def test_get_progress(client, auth_headers, child_id):

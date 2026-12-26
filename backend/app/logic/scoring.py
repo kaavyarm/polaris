@@ -51,9 +51,7 @@ def score_scale(answer: str, direction: str) -> float:
     return POSITIVE_SCORES.get(answer, 2.5)
 
 
-def calculate_section_scores(
-    questions: list[dict], answers: dict[str, Any]
-) -> dict[str, int]:
+def calculate_section_scores(questions: list[dict], answers: dict[str, Any]) -> dict[str, int]:
     """
     Aggregate scale/choice answers into per-category percentage scores.
     Matches JS calculateSectionScores exactly.
@@ -116,11 +114,7 @@ def calculate_subdomain_scores(domain: str, answers: dict[int, str]) -> dict[str
             totals[sub]["points"] += contribution * weight
             totals[sub]["max"] += 5 * weight
 
-    return {
-        k: round((v["points"] / v["max"]) * 100)
-        for k, v in totals.items()
-        if v["max"] > 0
-    }
+    return {k: round((v["points"] / v["max"]) * 100) for k, v in totals.items() if v["max"] > 0}
 
 
 def get_support_level(score: int) -> str:

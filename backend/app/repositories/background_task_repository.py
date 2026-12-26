@@ -33,14 +33,10 @@ class BackgroundTaskRepository:
         return record
 
     async def get(self, task_id: uuid.UUID) -> BackgroundTask | None:
-        result = await self.db.execute(
-            select(BackgroundTask).where(BackgroundTask.id == task_id)
-        )
+        result = await self.db.execute(select(BackgroundTask).where(BackgroundTask.id == task_id))
         return result.scalar_one_or_none()
 
-    async def get_latest_for_assessment(
-        self, assessment_id: uuid.UUID
-    ) -> BackgroundTask | None:
+    async def get_latest_for_assessment(self, assessment_id: uuid.UUID) -> BackgroundTask | None:
         result = await self.db.execute(
             select(BackgroundTask)
             .where(BackgroundTask.assessment_id == assessment_id)

@@ -8,8 +8,10 @@ from app.models.background_task import TaskStatus
 
 # ── BackgroundTaskRepository helpers ─────────────────────────────────────────
 
+
 def make_bg_task(status=TaskStatus.pending, assessment_id=None, child_id=None):
     import uuid
+
     t = MagicMock()
     t.id = uuid.uuid4()
     t.status = status
@@ -24,6 +26,7 @@ def make_bg_task(status=TaskStatus.pending, assessment_id=None, child_id=None):
 
 
 # ── TaskStatus enum ───────────────────────────────────────────────────────────
+
 
 def test_task_status_values():
     assert TaskStatus.pending == "pending"
@@ -40,8 +43,10 @@ def test_task_status_is_str():
 
 # ── Worker configuration ──────────────────────────────────────────────────────
 
+
 def test_celery_app_has_beat_schedule():
     from app.worker import celery_app
+
     schedule = celery_app.conf.beat_schedule
     assert "daily-pattern-detection" in schedule
     assert "weekly-nudges" in schedule
@@ -50,27 +55,38 @@ def test_celery_app_has_beat_schedule():
 
 def test_beat_schedule_task_names():
     from app.worker import celery_app
+
     schedule = celery_app.conf.beat_schedule
-    assert schedule["daily-pattern-detection"]["task"] == "app.tasks.scheduled_tasks.run_daily_pattern_detection"
+    assert (
+        schedule["daily-pattern-detection"]["task"]
+        == "app.tasks.scheduled_tasks.run_daily_pattern_detection"
+    )
     assert schedule["weekly-nudges"]["task"] == "app.tasks.scheduled_tasks.send_weekly_nudges"
-    assert schedule["monthly-progress-summaries"]["task"] == "app.tasks.scheduled_tasks.send_monthly_progress_summaries"
+    assert (
+        schedule["monthly-progress-summaries"]["task"]
+        == "app.tasks.scheduled_tasks.send_monthly_progress_summaries"
+    )
 
 
 def test_celery_task_track_started():
     from app.worker import celery_app
+
     assert celery_app.conf.task_track_started is True
 
 
 def test_celery_acks_late():
     from app.worker import celery_app
+
     assert celery_app.conf.task_acks_late is True
 
 
 # ── Task registration ─────────────────────────────────────────────────────────
 
+
 def test_score_and_recommend_task_registered():
     from app.tasks.assessment_tasks import score_and_recommend  # noqa: F401
     from app.worker import celery_app
+
     assert "app.tasks.assessment_tasks.score_and_recommend" in celery_app.tasks
 
 
@@ -81,6 +97,7 @@ def test_scheduled_tasks_registered():
         send_weekly_nudges,
     )
     from app.worker import celery_app
+
     assert "app.tasks.scheduled_tasks.run_daily_pattern_detection" in celery_app.tasks
     assert "app.tasks.scheduled_tasks.send_weekly_nudges" in celery_app.tasks
     assert "app.tasks.scheduled_tasks.send_monthly_progress_summaries" in celery_app.tasks
@@ -88,10 +105,12 @@ def test_scheduled_tasks_registered():
 
 def test_score_and_recommend_max_retries():
     from app.tasks.assessment_tasks import score_and_recommend
+
     assert score_and_recommend.max_retries == 3
 
 
 # ── _daily_pattern_detection helper logic ─────────────────────────────────────
+
 
 def test_daily_pattern_detection_returns_count():
     from app.tasks.scheduled_tasks import _daily_pattern_detection
@@ -139,6 +158,7 @@ def test_daily_pattern_detection_handles_per_child_errors():
 
 # ── _weekly_nudges helper logic ───────────────────────────────────────────────
 
+
 def test_weekly_nudges_returns_count():
     from app.tasks.scheduled_tasks import _weekly_nudges
 
@@ -158,6 +178,7 @@ def test_weekly_nudges_returns_count():
 
 
 # ── _monthly_progress_summaries helper logic ──────────────────────────────────
+
 
 def test_monthly_progress_summaries_returns_count():
     from app.tasks.scheduled_tasks import _monthly_progress_summaries
@@ -179,10 +200,12 @@ def test_monthly_progress_summaries_returns_count():
 
 # ── TaskAcceptedOut / TaskStatusOut schemas ───────────────────────────────────
 
+
 def test_task_accepted_out_defaults():
     import uuid
 
     from app.schemas.assessment import TaskAcceptedOut
+
     out = TaskAcceptedOut(task_id=uuid.uuid4())
     assert out.status == "pending"
     assert "Poll" in out.message
@@ -192,6 +215,7 @@ def test_task_status_out_fields():
     import uuid
 
     from app.schemas.assessment import TaskStatusOut
+
     out = TaskStatusOut(
         task_id=uuid.uuid4(),
         assessment_id=uuid.uuid4(),

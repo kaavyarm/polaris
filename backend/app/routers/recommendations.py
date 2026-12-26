@@ -59,7 +59,13 @@ async def _cache_set(key: str, value: str) -> None:
 
 def _resources_from_sections(sections: dict) -> list[RecommendedResource]:
     def to_list(lst):
-        return [RecommendedResource(id=r["id"], type=r["type"], title=r["title"], reason=r.get("reason")) for r in lst]
+        return [
+            RecommendedResource(
+                id=r["id"], type=r["type"], title=r["title"], reason=r.get("reason")
+            )
+            for r in lst
+        ]
+
     return (
         to_list(sections.get("Assessments", []))
         + to_list(sections.get("Professionals", []))
@@ -72,7 +78,12 @@ def _snapshot_out(snapshot, sections: dict | None = None) -> RecommendationSnaps
     p = sections or snapshot.payload
 
     def to_resources(lst: list) -> list[RecommendedResource]:
-        return [RecommendedResource(id=r["id"], type=r["type"], title=r["title"], reason=r.get("reason")) for r in lst]
+        return [
+            RecommendedResource(
+                id=r["id"], type=r["type"], title=r["title"], reason=r.get("reason")
+            )
+            for r in lst
+        ]
 
     return RecommendationSnapshotOut(
         id=snapshot.id,
@@ -143,7 +154,10 @@ async def get_recommendations_for_child(
 
     # Strip ranking_components for the response payload
     def _strip(lst):
-        return [{"id": r["id"], "type": r["type"], "title": r["title"], "reason": r.get("reason")} for r in lst]
+        return [
+            {"id": r["id"], "type": r["type"], "title": r["title"], "reason": r.get("reason")}
+            for r in lst
+        ]
 
     display = {
         "Assessments": _strip(live_sections["Assessments"]),

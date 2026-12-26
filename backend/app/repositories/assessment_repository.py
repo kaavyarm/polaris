@@ -62,9 +62,7 @@ class AssessmentRepository:
         await self.db.flush()
         return records
 
-    async def save_domain_scores(
-        self, assessment_id: uuid.UUID, scores: dict[str, int]
-    ) -> None:
+    async def save_domain_scores(self, assessment_id: uuid.UUID, scores: dict[str, int]) -> None:
         records = [
             DomainScore(assessment_id=assessment_id, domain=domain, score=score)
             for domain, score in scores.items()
@@ -72,9 +70,7 @@ class AssessmentRepository:
         self.db.add_all(records)
         await self.db.flush()
 
-    async def save_subdomain_scores(
-        self, assessment_id: uuid.UUID, scores: dict[str, int]
-    ) -> None:
+    async def save_subdomain_scores(self, assessment_id: uuid.UUID, scores: dict[str, int]) -> None:
         records = [
             SubdomainScore(assessment_id=assessment_id, subdomain_code=code, score=score)
             for code, score in scores.items()

@@ -7,9 +7,15 @@ from app.models.user import MagicLinkToken, RefreshToken, User
 
 __all__ = [
     "Base",
-    "User", "MagicLinkToken", "RefreshToken",
+    "User",
+    "MagicLinkToken",
+    "RefreshToken",
     "Child",
-    "Assessment", "AssessmentResponse", "DomainScore", "SubdomainScore",
+    "Assessment",
+    "AssessmentResponse",
+    "DomainScore",
+    "SubdomainScore",
     "RecommendationSnapshot",
-    "BackgroundTask", "TaskStatus",
+    "BackgroundTask",
+    "TaskStatus",
 ]

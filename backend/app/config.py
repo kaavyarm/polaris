@@ -27,10 +27,11 @@ class Settings(BaseSettings):
     def jwt_secret_must_not_be_default(cls, v: str) -> str:
         if v == _WEAK_JWT_SECRET:
             import logging
+
             logging.getLogger(__name__).critical(
                 "JWT_SECRET is still the default weak value. "
                 "Set a strong random secret via the JWT_SECRET environment variable. "
-                "Generate one with: python -c \"import secrets; print(secrets.token_hex(32))\""
+                'Generate one with: python -c "import secrets; print(secrets.token_hex(32))"'
             )
         return v
 

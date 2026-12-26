@@ -91,6 +91,7 @@ def test_views_exist():
         from sqlalchemy import text
 
         from app.database import AsyncSessionLocal
+
         async with AsyncSessionLocal() as db:
             result = await db.execute(
                 text("""

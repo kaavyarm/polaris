@@ -97,12 +97,14 @@ def _compute_reassessment_prompts(
             completed = completed.replace(tzinfo=UTC)
         days_since = (now - completed).days
         if days_since > FULL_REASSESSMENT_DAYS:
-            prompts.append({
-                "type": "full",
-                "domain": None,
-                "days_since": days_since,
-                "reason": f"Your last full assessment was {days_since} days ago. A refresh helps track progress.",
-            })
+            prompts.append(
+                {
+                    "type": "full",
+                    "domain": None,
+                    "days_since": days_since,
+                    "reason": f"Your last full assessment was {days_since} days ago. A refresh helps track progress.",
+                }
+            )
 
     # Domain deep-dive prompts from active patterns
     if patterns:
@@ -117,15 +119,17 @@ def _compute_reassessment_prompts(
         for pattern in patterns:
             domain = pattern.domain_tag
             if domain not in domains_with_sub_data:
-                prompts.append({
-                    "type": "domain",
-                    "domain": domain,
-                    "days_since": None,
-                    "reason": (
-                        f"You've logged a recurring pattern in {domain}. "
-                        "A deep-dive assessment would unlock more targeted support."
-                    ),
-                })
+                prompts.append(
+                    {
+                        "type": "domain",
+                        "domain": domain,
+                        "days_since": None,
+                        "reason": (
+                            f"You've logged a recurring pattern in {domain}. "
+                            "A deep-dive assessment would unlock more targeted support."
+                        ),
+                    }
+                )
 
     return prompts
 
@@ -158,7 +162,9 @@ class DashboardService:
             "trajectory": snapshots,
             "domain_trends": _compute_domain_trends(snapshots),
             "outcome_rates": _compute_outcome_rates(interactions),
-            "reassessment_prompts": _compute_reassessment_prompts(latest_assessment, snapshots, patterns),
+            "reassessment_prompts": _compute_reassessment_prompts(
+                latest_assessment, snapshots, patterns
+            ),
             "active_patterns": patterns,
             "days_since_last_assessment": _days_since(latest_assessment),
         }

@@ -1,6 +1,5 @@
 """Unit tests for the Python scoring engine port."""
 
-
 from app.logic.scoring import (
     UNIVERSAL_QUESTIONS,
     calculate_section_scores,
@@ -35,12 +34,21 @@ class TestCalculateSectionScores:
         assert result == {}
 
     def test_single_scale_question(self):
-        questions = [{"id": "q1", "category": "Communication", "type": "scale", "direction": "positive"}]
+        questions = [
+            {"id": "q1", "category": "Communication", "type": "scale", "direction": "positive"}
+        ]
         result = calculate_section_scores(questions, {"q1": "Almost always"})
         assert result == {"Communication": 100}
 
     def test_score_map_question(self):
-        questions = [{"id": "q1", "category": "Communication", "type": "choice", "scoreMap": {"A": 5, "B": 2.5}}]
+        questions = [
+            {
+                "id": "q1",
+                "category": "Communication",
+                "type": "choice",
+                "scoreMap": {"A": 5, "B": 2.5},
+            }
+        ]
         result = calculate_section_scores(questions, {"q1": "A"})
         assert result == {"Communication": 100}
 
@@ -58,7 +66,9 @@ class TestCalculateSectionScores:
         assert result == {}
 
     def test_choice_question_without_score_map_ignored(self):
-        questions = [{"id": "q1", "category": "Child Profile", "type": "choice", "options": ["A", "B"]}]
+        questions = [
+            {"id": "q1", "category": "Child Profile", "type": "choice", "options": ["A", "B"]}
+        ]
         result = calculate_section_scores(questions, {"q1": "A"})
         assert result == {}
 
@@ -71,13 +81,19 @@ class TestCalculateSectionScores:
 
     def test_all_perfect_scale_answers(self):
         scale_questions = [q for q in UNIVERSAL_QUESTIONS if q.get("type") == "scale"]
-        answers = {q["id"]: ("Almost always" if q.get("direction") == "positive" else "Never") for q in scale_questions}
+        answers = {
+            q["id"]: ("Almost always" if q.get("direction") == "positive" else "Never")
+            for q in scale_questions
+        }
         result = calculate_section_scores(scale_questions, answers)
         assert all(v == 100 for v in result.values())
 
     def test_all_worst_scale_answers(self):
         scale_questions = [q for q in UNIVERSAL_QUESTIONS if q.get("type") == "scale"]
-        answers = {q["id"]: ("Never" if q.get("direction") == "positive" else "Almost always") for q in scale_questions}
+        answers = {
+            q["id"]: ("Never" if q.get("direction") == "positive" else "Almost always")
+            for q in scale_questions
+        }
         result = calculate_section_scores(scale_questions, answers)
         assert all(v == 0 for v in result.values())
 
@@ -94,8 +110,12 @@ class TestCalculateSubdomainScores:
 
     def test_all_positive_answers_score_high_for_positive_questions(self):
         from app.logic.scoring import DOMAIN_ASSESSMENT_QUESTIONS
+
         questions = DOMAIN_ASSESSMENT_QUESTIONS.get("Communication", [])
-        answers = {i: ("Almost always" if q["direction"] == "positive" else "Never") for i, q in enumerate(questions)}
+        answers = {
+            i: ("Almost always" if q["direction"] == "positive" else "Never")
+            for i, q in enumerate(questions)
+        }
         result = calculate_subdomain_scores("Communication", answers)
         assert all(v >= 90 for v in result.values())
 

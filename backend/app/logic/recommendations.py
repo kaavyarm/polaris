@@ -37,9 +37,9 @@ MAX_PER_SECTION = 10
 # Ranking weights — these are the tunable parameters for the ablation framework
 DEFAULT_WEIGHTS = {
     "primary_domain": 1000,
-    "signal":         200,   # per signal_quality point (0-3)
-    "age":            100,   # per age_compatibility point (-1, 0, +1)
-    "diagnosis":      150,   # per diagnosis_relevance point (-1, 0, +2)
+    "signal": 200,  # per signal_quality point (0-3)
+    "age": 100,  # per age_compatibility point (-1, 0, +1)
+    "diagnosis": 150,  # per diagnosis_relevance point (-1, 0, +2)
 }
 
 DOMAIN_ABBREV = {
@@ -64,12 +64,15 @@ CONCERN_TO_DOMAIN = {
 }
 
 HELPFUL_BOOST = 300
-JOURNAL_BOOST = 250   # applied to resources in a domain with an active journal pattern
+JOURNAL_BOOST = 250  # applied to resources in a domain with an active journal pattern
 AGGREGATE_DOMAIN_KEYS = {"_anyDomain", "_any2Domains", "_any3Domains"}
 
 AGGREGATE_SUBDOMAIN_KEYS = {
-    "_anySubdomain", "_any2Subdomains", "_any3Subdomains",
-    "_multipleSubdomains", "_anySEN",
+    "_anySubdomain",
+    "_any2Subdomains",
+    "_any3Subdomains",
+    "_multipleSubdomains",
+    "_anySEN",
 }
 
 SUBDOMAIN_NAMES = {
@@ -112,6 +115,7 @@ SUBDOMAIN_NAMES = {
 
 
 # ── Unlock condition checks ──────────────────────────────────────────────────
+
 
 def _check_domain(domain_unlocks: dict, domain_scores: dict) -> bool:
     for key, threshold in domain_unlocks.items():
@@ -168,6 +172,7 @@ def _can_use_subdomains(subdomain_unlocks: dict, sub_scores: dict) -> bool:
 
 # ── Ranking components ───────────────────────────────────────────────────────
 
+
 def _signal_quality(resource: dict, sub_scores: dict) -> int:
     """3 = subdomain-triggered, 2 = domain-triggered, 1 = aggregate key."""
     unlocks = resource["subdomainUnlocks"]
@@ -175,7 +180,9 @@ def _signal_quality(resource: dict, sub_scores: dict) -> int:
         # Check if any aggregate key is the primary match
         for key in unlocks:
             if key in AGGREGATE_SUBDOMAIN_KEYS:
-                return 1  # aggregate subdomain key = lowest quality even if subdomain data available
+                return (
+                    1  # aggregate subdomain key = lowest quality even if subdomain data available
+                )
         return 3  # specific subdomain code triggered
     # Domain-level trigger
     for key in resource["domainUnlocks"]:
@@ -248,9 +255,9 @@ def _compute_components(
 
     return {
         "is_primary_domain": is_primary,
-        "signal_quality": sq,         # 1-3
-        "domain_priority": sev,       # 0-100
-        "age_compatibility": age,     # -1, 0, +1
+        "signal_quality": sq,  # 1-3
+        "domain_priority": sev,  # 0-100
+        "age_compatibility": age,  # -1, 0, +1
         "diagnosis_relevance": diag,  # -1, 0, +2
     }
 
@@ -266,6 +273,7 @@ def _total_score(components: dict, weights: dict = DEFAULT_WEIGHTS) -> int:
 
 
 # ── Provenance string ────────────────────────────────────────────────────────
+
 
 def _build_provenance(
     resource: dict,
@@ -322,6 +330,7 @@ def _build_provenance(
 
 # ── Feedback helpers ──────────────────────────────────────────────────────────
 
+
 def compute_feedback_boosts(helpful_ids: set[str]) -> dict[str, int]:
     """
     For each resource marked helpful, give a HELPFUL_BOOST to other resources
@@ -362,6 +371,7 @@ def compute_journal_boosts(active_pattern_domains: set[str]) -> dict[str, int]:
 
 
 # ── Public API ───────────────────────────────────────────────────────────────
+
 
 def get_recommendations(
     domain_scores: dict,
@@ -413,11 +423,13 @@ def get_recommendations(
         score = _total_score(components, w) + _boosts.get(resource["id"], 0)
         reason = _build_provenance(resource, domain_scores, sub_scores, components, diagnoses)
 
-        matched.append({
-            **resource,
-            "reason": reason,
-            "ranking_components": {**components, "total_score": score},
-        })
+        matched.append(
+            {
+                **resource,
+                "reason": reason,
+                "ranking_components": {**components, "total_score": score},
+            }
+        )
 
     matched.sort(key=lambda r: r["ranking_components"]["total_score"], reverse=True)
 
@@ -425,7 +437,7 @@ def get_recommendations(
         "Assessments": [r for r in matched if r["type"] == "Assessment"][:MAX_PER_SECTION],
         "Professionals": [r for r in matched if r["type"] == "Professional"][:MAX_PER_SECTION],
         "Interventions": [r for r in matched if r["type"] == "Intervention"][:MAX_PER_SECTION],
-        "Daily Tools & Techniques": [
-            r for r in matched if r["type"] == "Daily Tools & Techniques"
-        ][:MAX_PER_SECTION],
+        "Daily Tools & Techniques": [r for r in matched if r["type"] == "Daily Tools & Techniques"][
+            :MAX_PER_SECTION
+        ],
     }

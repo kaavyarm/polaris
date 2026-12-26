@@ -14,9 +14,15 @@ class User(Base, TimestampMixin):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
 
-    children: Mapped[list["Child"]] = relationship("Child", back_populates="user", cascade="all, delete-orphan")
-    magic_link_tokens: Mapped[list["MagicLinkToken"]] = relationship("MagicLinkToken", back_populates="user", cascade="all, delete-orphan")
-    refresh_tokens: Mapped[list["RefreshToken"]] = relationship("RefreshToken", back_populates="user", cascade="all, delete-orphan")
+    children: Mapped[list["Child"]] = relationship(
+        "Child", back_populates="user", cascade="all, delete-orphan"
+    )
+    magic_link_tokens: Mapped[list["MagicLinkToken"]] = relationship(
+        "MagicLinkToken", back_populates="user", cascade="all, delete-orphan"
+    )
+    refresh_tokens: Mapped[list["RefreshToken"]] = relationship(
+        "RefreshToken", back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class MagicLinkToken(Base):

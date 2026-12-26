@@ -31,7 +31,11 @@ class InteractionRepository:
             )
             .on_conflict_do_update(
                 constraint="uq_interaction_child_resource",
-                set_={"state": state, "snapshot_id": snapshot_id, "updated_at": __import__("sqlalchemy").func.now()},
+                set_={
+                    "state": state,
+                    "snapshot_id": snapshot_id,
+                    "updated_at": __import__("sqlalchemy").func.now(),
+                },
             )
             .returning(ResourceInteraction)
         )

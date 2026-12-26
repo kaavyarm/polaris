@@ -30,7 +30,9 @@ async def verify_magic_link(body: MagicLinkRequest, token: str, db: AsyncSession
     service = AuthService(db)
     result = await service.verify_magic_link(token)
     if not result:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token"
+        )
     access_token, refresh_token = result
     return TokenPair(access_token=access_token, refresh_token=refresh_token)
 
@@ -40,7 +42,9 @@ async def refresh_token(body: RefreshRequest, db: AsyncSession = Depends(get_db)
     service = AuthService(db)
     result = await service.refresh_access_token(body.refresh_token)
     if not result:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token"
+        )
     access_token, new_refresh = result
     return TokenPair(access_token=access_token, refresh_token=new_refresh)
 

@@ -31,9 +31,7 @@ class ChildRepository:
         await self.db.flush()
         return child
 
-    async def update(
-        self, child: Child, name: str | None, date_of_birth: date | None
-    ) -> Child:
+    async def update(self, child: Child, name: str | None, date_of_birth: date | None) -> Child:
         if name is not None:
             child.name = name
         if date_of_birth is not None:

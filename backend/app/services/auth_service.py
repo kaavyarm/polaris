@@ -54,9 +54,7 @@ class AuthService:
 
         raw_token = secrets.token_urlsafe(32)
         token_hash = _hash_token(raw_token)
-        expires_at = datetime.now(UTC) + timedelta(
-            minutes=settings.magic_link_expire_minutes
-        )
+        expires_at = datetime.now(UTC) + timedelta(minutes=settings.magic_link_expire_minutes)
         await self.repo.create_magic_link_token(user.id, token_hash, expires_at)
         await self.db.commit()
 
@@ -80,7 +78,9 @@ class AuthService:
         access_token = _make_access_token(record.user_id)
         raw_refresh = secrets.token_urlsafe(32)
         refresh_expires = datetime.now(UTC) + timedelta(days=settings.refresh_token_expire_days)
-        await self.repo.create_refresh_token(record.user_id, _hash_token(raw_refresh), refresh_expires)
+        await self.repo.create_refresh_token(
+            record.user_id, _hash_token(raw_refresh), refresh_expires
+        )
         await self.db.commit()
 
         return access_token, raw_refresh
@@ -101,7 +101,9 @@ class AuthService:
         access_token = _make_access_token(record.user_id)
         raw_new_refresh = secrets.token_urlsafe(32)
         new_expires = datetime.now(UTC) + timedelta(days=settings.refresh_token_expire_days)
-        await self.repo.create_refresh_token(record.user_id, _hash_token(raw_new_refresh), new_expires)
+        await self.repo.create_refresh_token(
+            record.user_id, _hash_token(raw_new_refresh), new_expires
+        )
         await self.db.commit()
 
         return access_token, raw_new_refresh
