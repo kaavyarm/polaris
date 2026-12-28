@@ -119,6 +119,14 @@ Test restores regularly in staging. A backup is only as good as the last success
 
 ---
 
+## Background worker
+
+On Fly.io the API and one Celery worker share a machine (`backend/start-with-worker.sh`). The
+machine sleeps when nobody is visiting, so the scheduled jobs in `app/worker.py` do not run
+there. To run them, add an always-on machine with one `beat` process.
+
+---
+
 ## Inspect Celery queue
 
 ```bash
